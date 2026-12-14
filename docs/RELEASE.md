@@ -28,8 +28,8 @@ packs, so a broken release is caught; with the main switch off, `main` does noth
 - **Versions only go up**, and a `-dev.N` build can never be published as `latest` (or the reverse):
   the script refuses.
 - **Branch-restricted environments.** `npm-dev` deploys only from `dev`, `npm` only from `main`.
-- **The repository's own guard rails**: rulesets on `dev` and `main`, the contributor allow-list
-  (`.github/CONTRIBUTORS`), workflow and release-script changes owned by the repository owner
+- **The repository's own guard rails**: rulesets on `dev` and `main`, pull requests from
+  collaborators only, workflow and release-script changes owned by the repository owner
   (`.github/CODEOWNERS`), SHA-pinned actions and zizmor in CI.
 
 ## Every release
@@ -60,39 +60,29 @@ nothing (versions already on npm are skipped). Reject it instead.
 
 ## One-time setup (owner)
 
-Done once, when the repository moves to the public `ligaxai` organisation. Steps that need the
-owner's npm or GitHub account cannot be done by an agent.
+Done once, when the repository moved to the public `ligaxai` organisation (2026-12-14). Steps 1 and
+2 are done and recorded here as the configuration to keep; steps that need the owner's npm account
+cannot be done by an agent.
 
-1. **Create the public repository** `ligaxai/ligaxai-genui` (empty: no README, licence or
-   `.gitignore`) and push **one fresh commit**, not the internal history (see "Going public" in
-   DECISIONS.md: the internal history names a workspace). From a clone of the internal repository,
-   once this change is merged into its `dev`:
-
-   ```bash
-   git checkout dev && git pull
-   git checkout --orphan public-main
-   git commit -m "LigaX GenUI 0.1.0 — first public commit"
-   git remote add public https://github.com/ligaxai/ligaxai-genui.git
-   git push public public-main:main public-main:dev
-   ```
-
-   Then archive the internal repository (Settings → Archive), with its README pointing at the public
-   one. All further work happens in the public repository.
-
-2. **Repository settings** (Settings):
-   - General → Features: Issues on; Wikis, Projects and Discussions off.
-   - Code security: Dependabot alerts and security updates on; **Secret scanning** and **Push
-     protection** on; **Private vulnerability reporting** on; CodeQL default setup on.
-   - Actions → General: "Require approval for all external contributors"; Workflow permissions "Read
-     repository contents".
-   - Rules → Rulesets: `dev` and `main` require a pull request with one approval and the `ci-gate`
-     check, with "Require review from Code Owners" on; block deletion and force-push; `main` also
-     requires resolved threads and an up-to-date branch. GitHub does not let an author approve their
-     own pull request, so either add a second maintainer (their login also goes in
-     `.github/CONTRIBUTORS`) or put yourself on the ruleset's bypass list **for pull requests
-     only**, as in the internal repository.
-   - Environments: `npm-dev` with deployment branch `dev` only; `npm` with deployment branch `main`
-     only **and a required reviewer** (you), so no stable version publishes without a click.
+1. **The public repository** `ligaxai/ligaxai-genui` starts from **one fresh commit**, not the
+   internal history (see "Going public" in DECISIONS.md: the internal history names a workspace).
+   The internal repository is archived as the full record.
+2. **Repository settings**, as in ligaxai-typescript plus code scanning:
+   - General: Issues on; Wikis, Projects and Discussions off. **Pull requests: Collaborators only.**
+     Merge commits allowed (rulesets allow only merge commits into `dev` and `main`); branches are
+     deleted after merge; web commits need a sign-off.
+   - Code security: Dependabot alerts and security updates, **secret scanning**, **push
+     protection**, **private vulnerability reporting** and CodeQL default setup are on.
+   - Actions: actions must be pinned to a full commit SHA; the workflow token is read-only and
+     cannot approve pull requests; workflows from every external contributor wait for approval.
+   - Rulesets: **Protect main and dev** requires a pull request (one approval, code-owner review,
+     last-push approval, resolved threads, stale approvals dismissed, merge commits only) and an
+     up-to-date `ci-gate`, and blocks creation, deletion and force-push. **Release tags — owner
+     only** guards `v*` and `@*` tags. The owner may bypass both: GitHub does not let an author
+     approve their own pull request.
+   - Environments: `npm-dev` deploys only from `dev`; `npm` only from `main`, with the owner as
+     required reviewer, so no stable version publishes without a click.
+   - Variables: `PUBLISH_DEV_ENABLED` and `PUBLISH_MAIN_ENABLED` start as `false`.
 3. **First publish from your machine** (npm attaches a trusted publisher only to a package that
    exists). Logged in to npm as an owner of the `@ligaxai` scope, with 2FA:
 
