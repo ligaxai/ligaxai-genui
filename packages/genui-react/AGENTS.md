@@ -96,17 +96,18 @@ export function Chat() {
 import { LIGAX_CATALOG, a2uiCatalog, defineCatalog } from '@ligaxai/genui';
 import { z } from 'zod';
 
-export const catalog = defineCatalog({
-  id: 'yourdomain.com:app/v1', // stable, namespaced id
-  extends: LIGAX_CATALOG,
-  components: {
-    ProductCard: {
-      description: 'What it shows and when to use it — the model reads this.',
-      props: z.object({ name: z.string(), price: z.number(), sku: z.string() }),
-      actions: { addToCart: 'Add this product to the cart.' }, // name → meaning; only these fire
-    },
+const components = {
+  ProductCard: {
+    description: 'What it shows and when to use it — the model reads this.',
+    props: z.object({ name: z.string(), price: z.number(), sku: z.string() }),
+    actions: { addToCart: 'Add this product to the cart.' }, // name → meaning; only these fire
   },
-});
+};
+const id = 'yourdomain.com:app/v1'; // stable, namespaced id
+/** Only the app's components: sent to LigaX (it adds its own built-in set). */
+export const appComponents = defineCatalog({ id, components });
+/** The app's components on top of the built-in ones: for the provider and an own model. */
+export const catalog = defineCatalog({ id, extends: LIGAX_CATALOG, components });
 ```
 
 - Client: `<GenUiProvider catalog={catalog} components={{ ProductCard }}>`. A component gets
@@ -115,8 +116,9 @@ export const catalog = defineCatalog({
   it:
   `const ProductCardView = ({ props }: GenUiComponentProps<ProductCardProps>) => <ProductCard {...props} />;`
   then `components={{ ProductCard: ProductCardView }}`.
-- Server (LigaX): add `inline_catalog: a2uiCatalog(catalog)` to `ui` (16 KB max). Own model: pass
-  the catalogue to `genuiInstructions({ catalogs: [catalog] })`.
+- Server (LigaX): add `inline_catalog: a2uiCatalog(appComponents)` to `ui` (16 KB max). Never send
+  the `extends: LIGAX_CATALOG` one: the built-in set alone is over 16 KB and is refused. Own model:
+  pass the catalogue to `genuiInstructions({ catalogs: [catalog] })`.
 - Keep schemas small: strings with max lengths, enums for statuses, ids validated with a regex when
   they become links.
 
