@@ -30,25 +30,25 @@
 }
 @utility container-prose {
   width: 100%;
-  max-width: var(--container-prose);
+  max-width: var(--lgx-container-prose);
   margin-inline: auto;
   padding-inline: var(--lgx-gutter);
 }
 @utility container-content {
   width: 100%;
-  max-width: var(--container-content);
+  max-width: var(--lgx-container-content);
   margin-inline: auto;
   padding-inline: var(--lgx-gutter);
 }
 @utility container-marketing {
   width: 100%;
-  max-width: var(--container-marketing);
+  max-width: var(--lgx-container-marketing);
   margin-inline: auto;
   padding-inline: var(--lgx-gutter);
 }
 @utility container-wide {
   width: 100%;
-  max-width: var(--container-wide);
+  max-width: var(--lgx-container-wide);
   margin-inline: auto;
   padding-inline: var(--lgx-gutter);
 }
@@ -317,13 +317,13 @@
   /* The main panel holds the content, so its fill stays opaque; it wears the glass family's lit top
      lip and inner ring so it reads as the same material as the sidebar beside it. */
   .app-panel {
-    border-radius: var(--radius-panel);
+    border-radius: var(--lgx-radius-panel);
     border: 1px solid var(--lgx-border);
     background: var(--lgx-app-surface);
     box-shadow:
       inset 0 1px 0 var(--glass-lip-top),
       inset 0 0 0 1px var(--glass-rim-inner),
-      var(--shadow-panel);
+      var(--lgx-shadow-panel);
   }
   /* A phone gets the page edge to edge (owner, 2026-12-05): the floating panel — its rounded corners,
      rim and shadow, with the canvas showing round them — is for the larger screens (the `shell`
@@ -336,27 +336,27 @@
     }
   }
   .rounded-panel {
-    border-radius: var(--radius-panel);
+    border-radius: var(--lgx-radius-panel);
   }
   .rounded-card-ui {
-    border-radius: var(--radius-card);
+    border-radius: var(--lgx-radius-card);
   }
   .rounded-composer {
-    border-radius: var(--radius-composer);
+    border-radius: var(--lgx-radius-composer);
   }
 
   /* ── Shadows ─────────────────────────────────────────────────────────────────── */
   .shadow-brand {
-    box-shadow: var(--shadow-brand);
+    box-shadow: var(--lgx-shadow-brand);
   }
   .shadow-card {
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--lgx-shadow-card);
   }
   .shadow-card-hover {
-    box-shadow: var(--shadow-card-hover);
+    box-shadow: var(--lgx-shadow-card-hover);
   }
   .shadow-panel {
-    box-shadow: var(--shadow-panel);
+    box-shadow: var(--lgx-shadow-panel);
   }
 
   /* ── Form controls (Input, Textarea, Select trigger) ─────────────────────────── */
@@ -379,10 +379,10 @@
     box-shadow: none;
     outline: none;
     transition:
-      color var(--lgx-dur-fast) var(--ease-out),
-      box-shadow var(--lgx-dur-fast) var(--ease-out),
-      border-color var(--lgx-dur-fast) var(--ease-out),
-      background-color var(--lgx-dur-fast) var(--ease-out);
+      color var(--lgx-dur-fast) var(--lgx-ease-out),
+      box-shadow var(--lgx-dur-fast) var(--lgx-ease-out),
+      border-color var(--lgx-dur-fast) var(--lgx-ease-out),
+      background-color var(--lgx-dur-fast) var(--lgx-ease-out);
   }
   /* iOS zooms any input under 16px; on coarse pointers the field grows to 44 and 16px. */
   @media (pointer: coarse) {
@@ -488,7 +488,7 @@
     translate: 0 -50%;
     pointer-events: none;
     color: var(--lgx-muted-foreground);
-    transition: color var(--lgx-dur-fast) var(--ease-out);
+    transition: color var(--lgx-dur-fast) var(--lgx-ease-out);
   }
   .field-wrap:focus-within > svg {
     color: var(--lgx-link);
@@ -570,7 +570,7 @@
   .field-control--ringless:focus-visible {
     outline: none;
     border-color: color-mix(in oklab, var(--lgx-ring) 38%, var(--lgx-input));
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--lgx-shadow-xs);
   }
 
   /* ── Card surfaces ───────────────────────────────────────────────────────────── */
@@ -612,32 +612,32 @@
         color-mix(in oklab, var(--lgx-border) 60%, transparent) 100%
       );
     opacity: var(--spot-o, 0);
-    transition: opacity var(--lgx-dur-base) var(--ease-out);
+    transition: opacity var(--lgx-dur-base) var(--lgx-ease-out);
   }
   .card-bento {
     transition:
-      transform var(--lgx-dur-emphasis) var(--ease-out),
-      box-shadow var(--lgx-dur-emphasis) var(--ease-out),
-      border-color var(--lgx-dur-emphasis) var(--ease-out);
+      transform var(--lgx-dur-emphasis) var(--lgx-ease-out),
+      box-shadow var(--lgx-dur-emphasis) var(--lgx-ease-out),
+      border-color var(--lgx-dur-emphasis) var(--lgx-ease-out);
   }
   @media (hover: hover) {
     .card-bento:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--lgx-shadow-lg);
       border-color: color-mix(in oklab, var(--lgx-ring) 22%, var(--lgx-border));
     }
   }
   .card-interactive {
     transition:
-      transform var(--lgx-dur-base) var(--ease-out),
-      box-shadow var(--lgx-dur-base) var(--ease-out),
-      border-color var(--lgx-dur-base) var(--ease-out);
+      transform var(--lgx-dur-base) var(--lgx-ease-out),
+      box-shadow var(--lgx-dur-base) var(--lgx-ease-out),
+      border-color var(--lgx-dur-base) var(--lgx-ease-out);
   }
   @media (hover: hover) {
     .card-interactive:hover {
       transform: translateY(-2px);
       border-color: var(--border-strong, var(--lgx-input));
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--lgx-shadow-md);
     }
   }
   .card-interactive:active {
@@ -720,7 +720,7 @@
       var(--lgx-card) 72%
     );
     border: 1px solid color-mix(in oklab, var(--lgx-primary) 28%, var(--lgx-border));
-    box-shadow: var(--shadow-brand);
+    box-shadow: var(--lgx-shadow-brand);
     color: var(--lgx-link);
   }
   .dark .feature-badge {
@@ -737,12 +737,12 @@
     background-image:
       linear-gradient(
         to right,
-        color-mix(in oklab, var(--color-black) 6%, transparent) 1px,
+        color-mix(in oklab, var(--lgx-color-black) 6%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in oklab, var(--color-black) 6%, transparent) 1px,
+        color-mix(in oklab, var(--lgx-color-black) 6%, transparent) 1px,
         transparent 1px
       );
     background-size: var(--lgx-grid-size) var(--lgx-grid-size);
@@ -751,12 +751,12 @@
     background-image:
       linear-gradient(
         to right,
-        color-mix(in oklab, var(--color-white) 11%, transparent) 1px,
+        color-mix(in oklab, var(--lgx-color-white) 11%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in oklab, var(--color-white) 11%, transparent) 1px,
+        color-mix(in oklab, var(--lgx-color-white) 11%, transparent) 1px,
         transparent 1px
       );
     background-size: var(--lgx-grid-size) var(--lgx-grid-size);
@@ -777,7 +777,7 @@
   overflow: hidden;
   border-radius: 22px;
   background-image: var(--lgx-card-gradient);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--lgx-shadow-card);
 }
 [data-kpi-card][data-metric='activity'] {
   --kpi-hue: var(--lgx-metric-activity);
