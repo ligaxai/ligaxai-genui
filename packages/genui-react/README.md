@@ -25,6 +25,7 @@ import '@ligaxai/genui-react/styles.css';
 
 export function Chat() {
   const [source, setSource] = React.useState<AsyncIterable<string> | null>(null);
+  const [failure, setFailure] = React.useState<string | null>(null);
   const { text, done, error } = useGenUiStream(source);
 
   // Your own server route holds the key and calls the agent.
@@ -34,13 +35,25 @@ export function Chat() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ message, ask: event }),
     });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      setFailure(body?.error ?? `Something went wrong (${response.status}).`);
+      return;
+    }
+    setFailure(null);
     setSource(fromLigaxRun(response));
   };
 
   return (
     <GenUiProvider onAsk={(event, message) => void ask(message, event)} busy={!done}>
+      <button
+        disabled={!done}
+        onClick={() => void ask('Make a repayment calculator for a $25,000 loan at 7%')}
+      >
+        Ask
+      </button>
       <GenUiMessage text={text} streaming={!done} />
-      {error && <p role="alert">{error.message}</p>}
+      {(failure ?? error?.message) && <p role="alert">{failure ?? error?.message}</p>}
     </GenUiProvider>
   );
 }
@@ -51,7 +64,10 @@ export function Chat() {
 - **`GenUiProvider`** connects views to your app: `onAsk` runs when a person presses a button that
   asks the agent.
 
-Or run `npx @ligaxai/genui init` to write the route and the component for you.
+`/api/chat` is your own server route: it checks the user is signed in, holds the key and calls the
+agent. Copy it from
+[the quick start, step 4](https://github.com/ligaxai/ligaxai-genui/blob/main/docs/guides/quickstart-ligax.md#step-4-write-the-server-route),
+or run `npx @ligaxai/genui init` to write the route and the component for you.
 
 ## Your own components
 

@@ -27,8 +27,9 @@ your keys live, and what a view may link to. Go through this list before you lau
 - [ ] **Links.** By default a link button may open any https site, after asking the person and
       naming the site. If your answers should only link to your own sites, set `allowedLinkHosts` on
       the provider: `allowedLinkHosts={['example.com', '*.example.com']}`.
-- [ ] **Images.** Images in answers do not load unless you list hosts in `allowedImageHosts`. Only
-      add hosts you trust.
+- [ ] **Images.** An image component in a view loads only from hosts you list in
+      `allowedImageHosts`; only add hosts you trust. Images written in the answer's markdown are
+      never loaded: their description shows instead.
 - [ ] **Your own actions.** Your `onAction` handler checks each action's `context` before acting on
       it, like any form input. Actions that change data go to the agent (return `false`), so the
       agent's approval rules apply.
@@ -38,8 +39,10 @@ your keys live, and what a view may link to. Go through this list before you lau
 
 - [ ] Fixed values are enums, numbers and text have bounds, and ids have patterns. A bad prop never
       reaches your component, but tight rules also help the model get it right.
-- [ ] The catalogue sent to the model is the same one given to the provider.
-- [ ] With LigaX, the inline catalogue is under 16 KB (`a2uiCatalog(catalog)` serialised).
+- [ ] The provider and the model know the same components: your own model gets the full catalogue in
+      `genuiInstructions`; LigaX gets your components and adds the built-in ones itself.
+- [ ] With LigaX, the inline catalogue holds only your components (no `extends: LIGAX_CATALOG`) and
+      is under 16 KB serialised.
 
 ## Versions and supply chain
 

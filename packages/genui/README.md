@@ -31,7 +31,9 @@ import { createUiStream, genuiInstructions, toSseStream } from '@ligaxai/genui/s
 const system = `You are a helpful assistant.\n\n${genuiInstructions({ catalogs: [LIGAX_CATALOG] })}`;
 
 export async function POST(request: Request) {
+  // In a real route, check origin and sign-in first: this route spends your model budget.
   const { message } = await request.json();
+  // MODEL_BASE_URL ends in /v1, e.g. http://localhost:11434/v1 for Ollama.
   const upstream = await fetch(`${process.env.MODEL_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -47,13 +49,16 @@ export async function POST(request: Request) {
       ],
     }),
   });
+  if (!upstream.ok || !upstream.body)
+    return Response.json({ error: `The model answered ${upstream.status}.` }, { status: 502 });
   return new Response(toSseStream(createUiStream(fromModelStream(upstream))), {
-    headers: { 'content-type': 'text/event-stream' },
+    headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' },
   });
 }
 ```
 
-Check sign-in in a real route; this one spends your model budget.
+The full route, with the origin and sign-in checks, input limits and the page that reads it, is in
+[Any model or agent](https://github.com/ligaxai/ligaxai-genui/blob/main/docs/guides/any-model.md#your-own-model-openai-compatible).
 
 ## Your own components
 
@@ -73,6 +78,11 @@ export const catalog = defineCatalog({
   },
 });
 ```
+
+Give this catalogue to `GenUiProvider` and to `genuiInstructions`. To send your components to a
+LigaX run, send a second catalogue **without** `extends`: LigaX adds its built-in components itself,
+and the inline limit is 16 KB.
+[Details](https://github.com/ligaxai/ligaxai-genui/blob/main/docs/guides/your-components.md#with-ligax).
 
 ## Documentation
 

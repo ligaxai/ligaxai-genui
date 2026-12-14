@@ -17,7 +17,7 @@
 
 - Server route (keys stay here): LigaX `POST {LIGAX_BASE_URL}/api/public/v1/runs` with `ui: { mode: 'auto' }` and `mode: 'stream'`; or own model with `genuiInstructions()` in the system prompt and `createUiStream(fromModelStream(res))`.
 - Client: `const { text, done } = useGenUiStream(fromLigaxRun(response))`, then `<GenUiProvider><GenUiMessage text={text} streaming={!done} /></GenUiProvider>`.
-- Own components: `defineCatalog({ id, extends: LIGAX_CATALOG, components: { Name: { description, props: zodSchema, actions?: { name: 'meaning' } } } })`, then `<GenUiProvider catalog={c} components={{ Name }}>`; with LigaX send `ui.inline_catalog: a2uiCatalog(c)`.
+- Own components: `defineCatalog({ id, extends: LIGAX_CATALOG, components: { Name: { description, props: zodSchema, actions?: { name: 'meaning' } } } })`, then `<GenUiProvider catalog={c} components={{ Name }}>`; with LigaX send only your components: `ui.inline_catalog: a2uiCatalog(defineCatalog({ id, components }))` (no `extends`; the built-in set alone is over the 16 KB limit).
 
 ## Rules
 

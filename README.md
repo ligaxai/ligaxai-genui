@@ -18,6 +18,10 @@ _The person asked for a loan calculator. The model wrote eight short lines; this
 Dragging a slider recalculates in the browser, with no new AI call. "Explain these numbers" sends
 the values back to the agent as the next question._
 
+It is two npm packages: `@ligaxai/genui`, which works in any JavaScript runtime, and
+`@ligaxai/genui-react`, which draws views in React and Next.js. It was built for LigaX, an AI agent
+platform, but **LigaX is optional**: any model or agent works.
+
 ## Why use it
 
 - **Answers people can act on.** Comparing options, trying a what-if, checking a policy or
@@ -28,9 +32,9 @@ the values back to the agent as the next question._
   The model learns when to use them; your app draws them in its own style.
 - **Any model, any agent.** It works with LigaX agents, any OpenAI-compatible model (vLLM, Ollama,
   OpenRouter, gateways), AG-UI agents such as Google ADK, and the Vercel AI SDK. It follows the open
-  **A2UI** and **AG-UI** standards.
+  [A2UI](https://a2ui.org) (views) and [AG-UI](https://docs.ag-ui.com) (agent events) standards.
 - **Built for streaming.** Views appear as the answer arrives, keep what the person changed across
-  reloads, and work on phones, in dark mode and with a keyboard.
+  reloads (with a store), and work on phones, in dark mode and with a keyboard.
 
 ## How it works
 
@@ -101,31 +105,56 @@ LIGAX_PROFILE_ID=
 ```
 
 **3. Add one server route** at `app/api/chat/route.ts`. It holds the key, so the key never reaches
-the browser:
+the browser. **Replace `currentUserId` with your sign-in check before you try it:** until you do,
+every request is refused with 401.
 
 ```ts
 import { askEventForModel, parseAskEvent } from '@ligaxai/genui';
 
-// Replace this with your app's sign-in check. The route spends your workspace's credit and runs
-// your agent with its tools, so it must answer only your signed-in users.
+// Your signed-in user's id, from your session or auth library.
+// Until you replace it, every request is refused with 401 "Sign in first.".
 async function currentUserId(request: Request): Promise<string | null> {
   return null; // for example: (await auth())?.user?.id ?? null
 }
 
-export async function POST(request: Request) {
+// A browser post from another website carries an Origin header that is not yours.
+function sameOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host)
-    return new Response('Cross-site request refused', { status: 403 });
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false; // for example "Origin: null" from a sandboxed frame
+  }
+}
+
+export async function POST(request: Request) {
+  // 1. Refuse a post from another website.
+  if (!sameOrigin(request))
+    return Response.json({ error: 'Cross-site request refused.' }, { status: 403 });
+
+  // 2. Answer only your signed-in users.
   const userId = await currentUserId(request);
-  if (!userId) return new Response('Sign in first', { status: 401 });
+  if (!userId) return Response.json({ error: 'Sign in first.' }, { status: 401 });
 
-  const { message, conversationId, ask } = await request.json();
-  // A button pressed in a view: check it, then write it for the agent here on the server.
-  const checked = ask === undefined ? null : parseAskEvent(ask);
-  if (checked && 'error' in checked) return new Response('Bad view event', { status: 400 });
-  const input = checked ? `${askEventForModel(checked.event)}\n\n${message}` : message;
+  const baseUrl = process.env.LIGAX_BASE_URL?.replace(/\/+$/, '');
+  if (!baseUrl || !process.env.LIGAX_API_KEY || !process.env.LIGAX_PROFILE_ID)
+    return Response.json({ error: 'The server is missing its LigaX settings.' }, { status: 503 });
 
-  const upstream = await fetch(`${process.env.LIGAX_BASE_URL}/api/public/v1/runs`, {
+  // 3. Read the question, and any button press from a view.
+  const body = await request.json().catch(() => null);
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
+  if (!message || message.length > 8000)
+    return Response.json({ error: 'Send a message of up to 8,000 characters.' }, { status: 400 });
+  let input = message;
+  if (body.ask !== undefined) {
+    const checked = parseAskEvent(body.ask);
+    if ('error' in checked) return Response.json({ error: checked.error }, { status: 400 });
+    input = `${askEventForModel(checked.event)}\n\n${message}`;
+  }
+
+  // 4. Start a streamed run of your agent.
+  const upstream = await fetch(`${baseUrl}/api/public/v1/runs`, {
     method: 'POST',
     headers: {
       authorization: `Bearer ${process.env.LIGAX_API_KEY}`,
@@ -137,13 +166,19 @@ export async function POST(request: Request) {
       input,
       mode: 'stream',
       end_user: { id: userId },
-      conversation_id: conversationId ?? undefined,
+      ...(typeof body.conversationId === 'string' ? { conversation_id: body.conversationId } : {}),
       ui: { mode: 'auto' },
     }),
   });
-  if (!upstream.ok || !upstream.body)
-    return new Response(`LigaX answered ${upstream.status}`, { status: 502 });
+  if (!upstream.ok || !upstream.body) {
+    const failure = await upstream.json().catch(() => null);
+    return Response.json(
+      { error: failure?.error?.message ?? `LigaX answered ${upstream.status}.` },
+      { status: 502 },
+    );
+  }
 
+  // 5. Pass the stream through, with the ids the page needs.
   const headers = new Headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
   for (const name of ['x-run-id', 'x-conversation-id']) {
     const value = upstream.headers.get(name);
@@ -153,7 +188,8 @@ export async function POST(request: Request) {
 }
 ```
 
-**4. Add one component** that sends a question and draws the answer as it streams in:
+**4. Add one component** at `app/chat.tsx` that sends a question and draws the answer as it streams
+in, then render `<Chat />` from `app/page.tsx`:
 
 ```tsx
 'use client';
@@ -164,24 +200,35 @@ import '@ligaxai/genui-react/styles.css';
 
 export function Chat() {
   const [source, setSource] = React.useState<AsyncIterable<string> | null>(null);
+  const [failure, setFailure] = React.useState<string | null>(null);
   const { text, done, error } = useGenUiStream(source);
 
+  // Your own server route holds the key and calls the agent.
   const ask = async (message: string, event?: unknown) => {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ message, ask: event }),
     });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      setFailure(body?.error ?? `Something went wrong (${response.status}).`);
+      return;
+    }
+    setFailure(null);
     setSource(fromLigaxRun(response));
   };
 
   return (
     <GenUiProvider onAsk={(event, message) => void ask(message, event)} busy={!done}>
-      <button onClick={() => void ask('Make a repayment calculator for a $25,000 loan at 7%')}>
+      <button
+        disabled={!done}
+        onClick={() => void ask('Make a repayment calculator for a $25,000 loan at 7%')}
+      >
         Ask
       </button>
       <GenUiMessage text={text} streaming={!done} />
-      {error && <p role="alert">{error.message}</p>}
+      {(failure ?? error?.message) && <p role="alert">{failure ?? error?.message}</p>}
     </GenUiProvider>
   );
 }
@@ -191,8 +238,9 @@ export function Chat() {
 default `globals.css` does), wrap it in `@layer base { … }`. Otherwise it removes the spacing from
 every view. [Why, and how](docs/guides/styling.md#if-views-lose-their-spacing).
 
-Run your app and press **Ask**. The [full LigaX guide](docs/guides/quickstart-ligax.md) adds
-conversations, error messages and saved view state, and explains each line.
+Run your app and press **Ask**. The [full LigaX guide](docs/guides/quickstart-ligax.md) adds a text
+box, [a whole conversation](docs/guides/quickstart-ligax.md#a-whole-conversation) and saved view
+state, and explains each line.
 
 ## What a view looks like to the model
 
@@ -294,9 +342,10 @@ assistant can follow from one prompt, such as "add LigaX interactive answers to 
 
 - **The model never runs code.** Formulas use a small built-in language, never `eval`.
 - **Only what your catalogue allows is drawn**, with checked props, and only declared actions fire.
-- **Markdown is safe**: no raw HTML; links are https only, and link buttons ask before they open;
-  images load only from hosts you allow.
-- **Keys stay on your server.** A LigaX secret key (`lgx_sk_…`) is refused in the browser.
+- **Markdown is safe**: no raw HTML, links are https only, and link buttons ask before they open.
+  Image components load only from hosts you allow; images in markdown text are never loaded.
+- **Keys stay on your server.** Every guide calls LigaX from your server route, and `ligaxViewState`
+  refuses to send a secret key (`lgx_sk_…`) from a browser.
 
 Read [SECURITY.md](SECURITY.md) to report a vulnerability, and the
 [threat model](docs/THREAT-MODEL.md) for the full analysis.

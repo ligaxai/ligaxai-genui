@@ -33,6 +33,17 @@ Two things make it draw views:
 2. **Send the answer on as events.** `createUiStream` turns the model's text into AG-UI events, and
    adds each view as an A2UI surface too, so any AG-UI client can show it.
 
+### Settings
+
+Add three names to `.env.local`. The base URL is the address that ends in `/v1`, the part before
+`/chat/completions`:
+
+```bash
+MODEL_BASE_URL=http://localhost:11434/v1   # for example, Ollama on your machine
+MODEL_API_KEY=                             # leave empty for a local model with no key
+MODEL_NAME=llama3.1                        # the model name your server expects
+```
+
 ### The server route
 
 ```ts
@@ -46,14 +57,24 @@ const SYSTEM_PROMPT = `You are a helpful assistant.
 ${genuiInstructions({ catalogs: [LIGAX_CATALOG] })}`;
 
 export async function POST(request: Request) {
-  // Check sign-in and origin here, as in the LigaX quick start: this route spends your model budget.
-  const { message } = await request.json();
+  // Check origin and sign-in here, exactly as in the LigaX route
+  // (quickstart-ligax.md, step 4): this route spends your model budget.
+  const body = await request.json().catch(() => null);
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
+  if (!message || message.length > 8000)
+    return Response.json({ error: 'Send a message of up to 8,000 characters.' }, { status: 400 });
 
-  const upstream = await fetch(`${process.env.MODEL_BASE_URL}/chat/completions`, {
+  const baseUrl = process.env.MODEL_BASE_URL?.replace(/\/+$/, '');
+  if (!baseUrl || !process.env.MODEL_NAME)
+    return Response.json({ error: 'The server is missing its model settings.' }, { status: 503 });
+
+  const upstream = await fetch(`${baseUrl}/chat/completions`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      authorization: `Bearer ${process.env.MODEL_API_KEY}`,
+      ...(process.env.MODEL_API_KEY
+        ? { authorization: `Bearer ${process.env.MODEL_API_KEY}` }
+        : {}),
     },
     body: JSON.stringify({
       model: process.env.MODEL_NAME,
@@ -87,6 +108,7 @@ import '@ligaxai/genui-react/styles.css';
 
 export function Chat() {
   const [source, setSource] = React.useState<ReturnType<typeof fromAgUi> | null>(null);
+  const [failure, setFailure] = React.useState<string | null>(null);
   const { text, done, error } = useGenUiStream(source);
 
   const ask = async (message: string) => {
@@ -95,14 +117,26 @@ export function Chat() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ message }),
     });
+    // An error answer is JSON, not a stream: show it rather than an empty answer.
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      setFailure(body?.error ?? `Something went wrong (${response.status}).`);
+      return;
+    }
+    setFailure(null);
     setSource(fromAgUi(response));
   };
 
   return (
     <GenUiProvider onAsk={(_event, message) => void ask(message)} busy={!done}>
-      <button onClick={() => void ask('Compare a 36 and a 60 month loan of $20,000')}>Ask</button>
+      <button
+        disabled={!done}
+        onClick={() => void ask('Compare a 36 and a 60 month loan of $20,000')}
+      >
+        Ask
+      </button>
       <GenUiMessage text={text} streaming={!done} />
-      {error && <p role="alert">{error.message}</p>}
+      {(failure ?? error?.message) && <p role="alert">{failure ?? error?.message}</p>}
     </GenUiProvider>
   );
 }
@@ -112,7 +146,9 @@ export function Chat() {
 
 - **History.** This route sends one message. For a conversation, keep the earlier turns (your
   database or the page's state) and send them in `messages`, as you would with any chat model. Store
-  the finished answer text; it already contains the views.
+  the finished answer text; it already contains the views. On the page, keep one stream and one
+  provider per answer, as in [A whole conversation](quickstart-ligax.md#a-whole-conversation) (swap
+  `fromLigaxRun` for `fromAgUi`, and use your own id per answer).
 - **Button presses.** When someone presses a button that asks the agent, `onAsk` gets an `event`
   with the values they set. Send it to your route, check it with `parseAskEvent`, and put
   `askEventForModel(event)` before the message, exactly as in the
@@ -133,7 +169,9 @@ Working example: [`examples/own-model`](../../examples/own-model).
 ## The Vercel AI SDK
 
 Add the instructions to `streamText` and return the SDK's own stream. Nothing else changes on the
-server:
+server. The model id below goes through the Vercel AI Gateway, which needs `AI_GATEWAY_API_KEY` in
+your server environment; with a provider package instead (for example `@ai-sdk/openai`), pass its
+model and set that provider's key:
 
 ```ts
 // app/api/chat/route.ts
@@ -144,8 +182,11 @@ import { genuiInstructions } from '@ligaxai/genui/server';
 const SYSTEM_PROMPT = `You are a helpful assistant.\n\n${genuiInstructions({ catalogs: [LIGAX_CATALOG] })}`;
 
 export async function POST(request: Request) {
-  // Check sign-in and origin here.
-  const { message } = await request.json();
+  // Check origin and sign-in here, exactly as in the LigaX route (quickstart-ligax.md, step 4).
+  const body = await request.json().catch(() => null);
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
+  if (!message || message.length > 8000)
+    return Response.json({ error: 'Send a message of up to 8,000 characters.' }, { status: 400 });
   return streamText({
     model: 'openai/gpt-5',
     system: SYSTEM_PROMPT,

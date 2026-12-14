@@ -151,8 +151,8 @@ Current values:
 - monthly: 718.39
 ```
 
-followed by the question. The browser never writes that text itself, so a page cannot put words in
-the agent's mouth.
+followed by the question. The browser never writes that text itself, so a button press reaches the
+agent as quoted, size-limited values, never as free-form instructions.
 
 ## Streaming
 

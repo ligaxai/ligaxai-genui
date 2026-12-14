@@ -57,11 +57,11 @@ Connects the views inside it to your app. Put one around each answer, or around 
 
 Draws one answer: its markdown and every view in it.
 
-| Prop        | Type      | Meaning                                               |
-| ----------- | --------- | ----------------------------------------------------- |
-| `text`      | `string`  | The answer so far.                                    |
-| `streaming` | `boolean` | More is coming. A half-arrived view shows as loading. |
-| `className` | `string`  | Added to the wrapper.                                 |
+| Prop        | Type      | Meaning                                                                                         |
+| ----------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `text`      | `string`  | The answer so far.                                                                              |
+| `streaming` | `boolean` | More is coming. A half-arrived view shows as loading.                                           |
+| `className` | `string`  | Replaces the wrapper's default classes (`min-w-0 space-y-3`); include them to keep the spacing. |
 
 ### `useGenUiStream(source)`
 
@@ -118,16 +118,16 @@ What `onAction` receives: `{ surfaceId, sourceId, component, name, meaning, cont
 
 Turn a stream into the text `useGenUiStream` reads.
 
-| Function                                            | Reads                                                                                                                                             |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fromLigaxRun(source, { onEvent? })`                | The LigaX public API's run stream. `onEvent` receives every other run event (approvals, sources, artifacts). A failed run ends with its error.    |
-| `fromAgUi(source)`                                  | AG-UI events: a `Response`, a byte stream, an async iterable of events, or an observable (`HttpAgent.run(…)`). Places A2UI surfaces in the reply. |
-| `fromModelStream(source)`                           | A raw model stream: OpenAI-compatible (`choices[0].delta.content`) or Anthropic Messages.                                                         |
-| `fromAiSdk(source)`                                 | The Vercel AI SDK's UI message stream (`toUIMessageStreamResponse()`).                                                                            |
-| `fromText(source)`                                  | A plain text stream.                                                                                                                              |
-| `fromObservable(observable)`                        | Any observable of AG-UI events.                                                                                                                   |
-| `agUiEventsFromSse(source)`, `readUiEvents(source)` | Lower-level AG-UI readers.                                                                                                                        |
-| `agUiActionInput(event, message?)`                  | Build the next AG-UI run input for a button press: `{ forwardedProps: { a2uiAction: { userAction } } }`.                                          |
+| Function                                            | Reads                                                                                                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fromLigaxRun(source, { onEvent? })`                | The LigaX public API's run stream. `onEvent` receives every run event, text included (approvals, sources, artifacts). A failed run ends with its error. |
+| `fromAgUi(source)`                                  | AG-UI events: a `Response`, a byte stream, an async iterable of events, or an observable (`HttpAgent.run(…)`). Places A2UI surfaces in the reply.       |
+| `fromModelStream(source)`                           | A raw model stream: OpenAI-compatible (`choices[0].delta.content`) or Anthropic Messages.                                                               |
+| `fromAiSdk(source)`                                 | The Vercel AI SDK's UI message stream (`toUIMessageStreamResponse()`).                                                                                  |
+| `fromText(source)`                                  | A plain text stream.                                                                                                                                    |
+| `fromObservable(observable)`                        | Any observable of AG-UI events.                                                                                                                         |
+| `agUiEventsFromSse(source)`, `readUiEvents(source)` | Lower-level AG-UI readers.                                                                                                                              |
+| `agUiActionInput(event, message?)`                  | Build the next AG-UI run input for a button press: `{ forwardedProps: { a2uiAction: { userAction } } }`.                                                |
 
 Saved view state ([guide](guides/saving-state.md)):
 

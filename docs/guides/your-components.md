@@ -18,34 +18,45 @@ It takes three steps:
 import { LIGAX_CATALOG, defineCatalog } from '@ligaxai/genui';
 import { z } from 'zod';
 
+const components = {
+  OrderCard: {
+    description:
+      'One customer order with its status and total. Use one per order when the person asks about their orders.',
+    props: z.object({
+      orderId: z.string().regex(/^ORD-\d{6}$/),
+      status: z.enum(['pending', 'shipped', 'delivered', 'cancelled']),
+      total: z.number().nonnegative(),
+      items: z.number().int().min(1).max(500),
+    }),
+    actions: {
+      track: 'Open the tracking page for this order.',
+      reorder: 'Ask the assistant to place the same order again.',
+    },
+  },
+};
+
+/** Only your components: what you send to LigaX with a run. */
+export const shopComponents = defineCatalog({ id: 'example.com:shop/v1', components });
+
+/** Your components on top of the built-in ones: what the page draws with, and what your own model learns. */
 export const catalog = defineCatalog({
   id: 'example.com:shop/v1',
   extends: LIGAX_CATALOG,
-  components: {
-    OrderCard: {
-      description:
-        'One customer order with its status and total. Use one per order when the person asks about their orders.',
-      props: z.object({
-        orderId: z.string().regex(/^ORD-\d{6}$/),
-        status: z.enum(['pending', 'shipped', 'delivered', 'cancelled']),
-        total: z.number().nonnegative(),
-        items: z.number().int().min(1).max(500),
-      }),
-      actions: {
-        track: 'Open the tracking page for this order.',
-        reorder: 'Ask the assistant to place the same order again.',
-      },
-    },
-  },
+  components,
 });
 ```
+
+Why two? LigaX already knows the 32 built-in components and accepts at most 16 KB of yours. The
+built-in set alone is larger than that, so a catalogue that `extends: LIGAX_CATALOG` is refused if
+you send it. The page, on the other hand, needs both your components and the built-in ones. The
+`genui init --wrap` command writes the same pair for you.
 
 The fields:
 
 | Field         | Meaning                                                                                                           |
 | ------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `id`          | A stable, namespaced id. Use a domain you own: `yourdomain.com:name/v1`.                                          |
-| `extends`     | Start from another catalogue. `LIGAX_CATALOG` keeps all the built-in components available.                        |
+| `extends`     | Start from another catalogue. `LIGAX_CATALOG` keeps all the built-in components available to the page.            |
 | `description` | One or two sentences the model reads: what the component shows and **when** to use it.                            |
 | `props`       | A zod object, a JSON Schema object, or any [Standard Schema](https://standardschema.dev). Checked before drawing. |
 | `actions`     | Name → meaning. Only these actions can fire.                                                                      |
@@ -167,20 +178,24 @@ field.
 
 ### With LigaX
 
-Send the catalogue with each run, in the `ui` option of your server route:
+Send **only your components** with each run, in the `ui` option of your server route. LigaX adds its
+own built-in components itself:
 
 ```ts
 import { a2uiCatalog } from '@ligaxai/genui';
-import { catalog } from '@/lib/catalog';
+import { shopComponents } from '@/lib/catalog';
 
 // in the body of POST /api/public/v1/runs:
-ui: { mode: 'auto', inline_catalog: a2uiCatalog(catalog) },
+ui: { mode: 'auto', inline_catalog: a2uiCatalog(shopComponents) },
 ```
+
+Give the full `catalog` (with `extends`) to `GenUiProvider`, so the page can draw both kinds.
 
 - The API profile's **Interactive answers in your app** switch must be on. With it off, a run that
   sends a catalogue is refused (`ui_not_enabled`) rather than dropping your components silently.
-- Up to 16 KB. LigaX treats it as untrusted data: it strips it to plain text and keeps it apart from
-  the agent's own instructions.
+- Up to 16 KB once serialised. Sending `a2uiCatalog(catalog)` with `extends: LIGAX_CATALOG` goes
+  over it and is refused (`ui_inline_catalog_invalid`). LigaX treats it as untrusted data: it strips
+  it to plain text and keeps it apart from the agent's own instructions.
 - On a shared name, the LigaX components win, so a catalogue cannot replace a built-in component.
 
 ### With your own model
@@ -206,7 +221,8 @@ it when components come from several places, such as a shared design system plus
 - [ ] Fixed values are enums; numbers and strings have bounds; ids have patterns.
 - [ ] Only the actions you mean to allow are declared.
 - [ ] `onAction` checks `context` before acting on it.
-- [ ] The same catalogue goes to the provider and to the model.
+- [ ] The provider gets the full catalogue; with LigaX, the run gets only your components
+      (`a2uiCatalog(shopComponents)`); with your own model, `genuiInstructions` gets the full one.
 
 A real-world case: a lending app registers `ApplicationCard` and `DocumentCheck`, and its assistant
 shows applications as the app's own cards next to built-in calculators. For more examples, see

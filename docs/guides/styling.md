@@ -19,8 +19,14 @@ What it contains, and what it leaves alone:
 - **No global reset.** It does not touch your page's `body`, headings, buttons or links outside a
   view.
 - **No font.** Views use your page's font, so they match the rest of your app.
-- **Its own variable names.** Every design token is named `--lgx-…`, so it never reads or changes
-  your app's `--background` or `--primary`.
+- **Its own variable names.** Every design token is named `--lgx-…`. Two exceptions to know about:
+  - `--background` and `--ring` are also set on any element with a `data-slot` attribute. shadcn/ui
+    puts `data-slot` on its components, so in a shadcn app your own buttons, inputs and cards take
+    LigaX's background and focus-ring colours. After importing, check them; to keep yours, redefine
+    the two names on `[data-slot]` in a stylesheet loaded **after** this one, or set
+    `--lgx-background` and `--lgx-ring` to your values.
+  - A few short names (`--dur-fast`, `--dur-base`, `--field-focus-ring`, `--glow-…`) are set on
+    `:root`. If your app uses the same names, load your own definitions after this stylesheet.
 
 Your own components (registered with `defineCatalog`) are drawn **headless**: this stylesheet does
 not style them at all.
@@ -180,7 +186,7 @@ Give the provider your own renderers to match your app:
 | ------------------- | --------------------------------------------------------------------------------- |
 | `renderMarkdown`    | The text around views. Default: a small, safe markdown renderer with no raw HTML. |
 | `renderDiagram`     | ` ```mermaid ` blocks. Default: shown as code.                                    |
-| `allowedImageHosts` | Hosts images may load from. Default: none, and the image's description is shown.  |
+| `allowedImageHosts` | Hosts an image component may load from. Default: none, and its description shows. |
 | `locale`            | How numbers and dates are written. Default `en-US`.                               |
 
 Your `renderMarkdown` must be as safe as the default: no raw HTML from the model.

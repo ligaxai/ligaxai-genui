@@ -27,7 +27,9 @@ get plain text instead.
 ## "ui_inline_catalog_invalid" (400) or "ui_catalog_unknown" (400)
 
 - `ui_inline_catalog_invalid`: the catalogue you sent is over 16 KB, not an object, or has no usable
-  components. Send `a2uiCatalog(catalog)` (from `@ligaxai/genui`), and keep descriptions short.
+  components. Send only your own components: build a catalogue **without** `extends: LIGAX_CATALOG`
+  and send `a2uiCatalog(thatCatalogue)`. The built-in set alone is over 16 KB, and LigaX adds it
+  anyway. Keep descriptions short. See [Your own components](guides/your-components.md#with-ligax).
 - `ui_catalog_unknown`: a `catalogs` id is neither `ligax.ai:genui/ligax/v1` nor your inline
   catalogue's id. Check the spelling.
 
@@ -111,8 +113,10 @@ adds the key on the server. See
 
 ## Images do not show
 
-Images load only from hosts you list in `allowedImageHosts` on the provider. Otherwise the image's
-description is shown in its place.
+- **An image component in a view** loads only from hosts you list in `allowedImageHosts` on the
+  provider. Otherwise its description is shown in its place.
+- **An image written in the answer's markdown text** is never loaded by the built-in markdown,
+  whatever the list says: its description is shown. To draw those, pass your own `renderMarkdown`.
 
 ## Still stuck
 

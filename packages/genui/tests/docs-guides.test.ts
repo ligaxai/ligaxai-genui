@@ -2,7 +2,10 @@
  * The user-facing docs (the READMEs, docs/guides, the API reference and troubleshooting) are written
  * by hand, so these checks keep them true to the code:
  *
- * - every ```ligax-ui example parses against the LigaX catalogue with no issues;
+ * - every ```ligax-ui example parses against the LigaX catalogue with no issues, including one
+ *   nested in a ````md fence;
+ * - the guides' claim that a catalogue extending LIGAX_CATALOG is over LigaX's inline limit, and
+ *   that one of only your own components fits, still holds;
  * - every name a code sample imports from a package is a real export of that entry point;
  * - every relative link, and every absolute link into this repository, names a file that exists,
  *   and a `#heading` anchor names a heading in it.
@@ -16,8 +19,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import * as core from '../src/index';
+import { a2uiCatalog, defineCatalog, sanitizeInlineCatalog } from '../src/index';
 import * as adapters from '../src/adapters/index';
 import * as server from '../src/server/index';
+import { z } from 'zod';
+
 import { LIGAX_CATALOG } from '../src/catalog';
 import { parseSurface } from '../src/parse-pure';
 
@@ -49,7 +55,10 @@ function codeBlocks(md: string): { lang: string; body: string }[] {
     const body: string[] = [];
     let j = i + 1;
     for (; j < lines.length && lines[j] !== fence; j++) body.push(lines[j]!);
-    out.push({ lang: open[2]!, body: body.join('\n') });
+    const lang = open[2]!;
+    out.push({ lang, body: body.join('\n') });
+    // An example of a whole answer (```` ```md ````) holds its own fenced blocks: check those too.
+    if (lang === 'md' || lang === 'markdown') out.push(...codeBlocks(body.join('\n')));
     i = j;
   }
   return out;
@@ -104,6 +113,27 @@ function anchors(md: string): Set<string> {
 }
 
 describe('user docs', () => {
+  test('the docs contain ligax-ui examples, nested ones included', () => {
+    const count = (file: string) =>
+      codeBlocks(read(file)).filter(({ lang }) => lang === 'ligax-ui').length;
+    expect(count('README.md')).toBeGreaterThan(0);
+    expect(count('docs/guides/how-views-work.md')).toBeGreaterThan(0);
+  });
+
+  test('inline catalogue: only your own components fit; with extends: LIGAX_CATALOG it is refused', () => {
+    const components = {
+      OrderCard: {
+        description: 'One customer order with its status and total.',
+        props: z.object({ orderId: z.string(), status: z.enum(['pending', 'shipped']) }),
+        actions: { track: 'Open the tracking page for this order.' },
+      },
+    };
+    const own = defineCatalog({ id: 'example.com:shop/v1', components });
+    const full = defineCatalog({ id: 'example.com:shop/v1', extends: LIGAX_CATALOG, components });
+    expect(() => sanitizeInlineCatalog(a2uiCatalog(own))).not.toThrow();
+    expect(() => sanitizeInlineCatalog(a2uiCatalog(full))).toThrow();
+  });
+
   test.each(DOCS)('%s: every ligax-ui example parses with no issues', (file) => {
     for (const { lang, body } of codeBlocks(read(file))) {
       if (lang !== 'ligax-ui') continue;

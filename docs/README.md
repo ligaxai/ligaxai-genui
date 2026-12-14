@@ -1,7 +1,7 @@
 # LigaX GenUI documentation
 
-Start with the guide for your situation. Each one works on its own, from installing to a working
-app.
+Start with the guide for your situation. The first two take you from installing to a working app;
+the rest go deeper.
 
 ## Guides
 
