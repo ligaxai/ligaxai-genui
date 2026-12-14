@@ -224,10 +224,10 @@
 
   /* ─── Radius (spec §3.1). `--lgx-radius` is shadcn's base; the rest are the scale. */
   --lgx-radius: 12px;
-  --radius-card: 16px;
-  --radius-panel: 20px;
-  --radius-btn: 12px;
-  --radius-composer: 20px;
+  --lgx-radius-card: 16px;
+  --lgx-radius-panel: 20px;
+  --lgx-radius-btn: 12px;
+  --lgx-radius-composer: 20px;
   --lgx-r-xs: 6px;
   --lgx-r-sm: 8px;
   --lgx-r-md: 12px;
@@ -239,17 +239,17 @@
 
   /* ─── Elevation. Shadows are tinted with the ink hue (#102864 ≈ oklch .30 .05 264),
      never pure black, so light-mode depth reads cool instead of dirty. ──────── */
-  --shadow-xs: 0 1px 2px rgba(16, 40, 100, 0.06);
-  --shadow-sm: 0 1px 3px rgba(16, 40, 100, 0.07), 0 1px 2px rgba(16, 40, 100, 0.04);
-  --lgx-shadow: var(--shadow-sm);
-  --shadow-md: 0 4px 12px rgba(16, 40, 100, 0.08), 0 2px 4px rgba(16, 40, 100, 0.04);
-  --shadow-lg: 0 12px 32px rgba(16, 40, 100, 0.12), 0 4px 8px rgba(16, 40, 100, 0.05);
-  --shadow-xl: 0 20px 44px rgba(16, 40, 100, 0.14), 0 8px 12px rgba(16, 40, 100, 0.06);
-  --shadow-2xl: 0 28px 60px rgba(16, 40, 100, 0.18);
-  --shadow-card: var(--shadow-xs);
-  --shadow-card-hover: var(--shadow-md);
-  --shadow-panel: 0 1px 2px rgba(16, 40, 100, 0.04), 0 8px 28px -6px rgba(16, 40, 100, 0.1);
-  --shadow-brand: 0 8px 30px rgba(49, 107, 254, 0.22);
+  --lgx-shadow-xs: 0 1px 2px rgba(16, 40, 100, 0.06);
+  --lgx-shadow-sm: 0 1px 3px rgba(16, 40, 100, 0.07), 0 1px 2px rgba(16, 40, 100, 0.04);
+  --lgx-shadow: var(--lgx-shadow-sm);
+  --lgx-shadow-md: 0 4px 12px rgba(16, 40, 100, 0.08), 0 2px 4px rgba(16, 40, 100, 0.04);
+  --lgx-shadow-lg: 0 12px 32px rgba(16, 40, 100, 0.12), 0 4px 8px rgba(16, 40, 100, 0.05);
+  --lgx-shadow-xl: 0 20px 44px rgba(16, 40, 100, 0.14), 0 8px 12px rgba(16, 40, 100, 0.06);
+  --lgx-shadow-2xl: 0 28px 60px rgba(16, 40, 100, 0.18);
+  --lgx-shadow-card: var(--lgx-shadow-xs);
+  --lgx-shadow-card-hover: var(--lgx-shadow-md);
+  --lgx-shadow-panel: 0 1px 2px rgba(16, 40, 100, 0.04), 0 8px 28px -6px rgba(16, 40, 100, 0.1);
+  --lgx-shadow-brand: 0 8px 30px rgba(49, 107, 254, 0.22);
   --lgx-glow-primary: rgba(49, 107, 254, 0.25);
   --lgx-glow-accent: rgba(199, 255, 59, 0.2);
 
@@ -275,31 +275,31 @@
   --lgx-dur-base: 220ms;
   --lgx-dur-emphasis: 300ms;
   --lgx-dur-slow: 480ms;
-  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
-  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-swift: cubic-bezier(0.175, 0.885, 0.32, 1.1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet: fast out, long settle */
+  --lgx-ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --lgx-ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --lgx-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --lgx-ease-swift: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  --lgx-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet: fast out, long settle */
   --lgx-motion-fast: var(--lgx-dur-fast);
   --lgx-motion-base: var(--lgx-dur-base);
   --lgx-motion-emphasis: var(--lgx-dur-emphasis);
   --lgx-motion-slow: var(--lgx-dur-slow);
-  --ease-out-soft: var(--ease-out);
-  --ease-emphasis: var(--ease-out-expo);
+  --lgx-ease-out-soft: var(--lgx-ease-out);
+  --lgx-ease-emphasis: var(--lgx-ease-out-expo);
 
   /* ─── Layout (spec §4) ───────────────────────────────────────────────────── */
-  --container-prose: 45rem; /* 720 */
-  --container-content: 75rem; /* 1200 */
-  --container-marketing: 80rem; /* 1280 */
-  --container-wide: 90rem; /* 1440 */
+  --lgx-container-prose: 45rem; /* 720 */
+  --lgx-container-content: 75rem; /* 1200 */
+  --lgx-container-marketing: 80rem; /* 1280 */
+  --lgx-container-wide: 90rem; /* 1440 */
   --lgx-gutter: 1rem; /* 16 phone; widened by width in base.css */
   --lgx-scaling: 1; /* density: 0.9 under [data-density='compact'] */
 
   /* Grid backgrounds */
   --lgx-grid-size: 85.25px;
   --lgx-grid-size-auth: 64px;
-  --color-black: var(--lgx-n-ink);
-  --color-white: #ffffff;
+  --lgx-color-black: var(--lgx-n-ink);
+  --lgx-color-white: #ffffff;
 
   /* Form field focus halo */
   --lgx-field-focus-ring: color-mix(in oklab, var(--lgx-ring) 28%, transparent);

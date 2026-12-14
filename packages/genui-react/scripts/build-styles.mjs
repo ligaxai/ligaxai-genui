@@ -1,5 +1,5 @@
 // Builds dist/styles.css: Tailwind compiles styles/index.css against the renderer's sources, then
-// any platform token a source class names directly (`duration-(--dur-fast)`) gets an alias to its
+// any platform token a source class names directly (`duration-(--dur-fast)`) is rewritten to its
 // `--lgx-*` copy, so the class works without the app defining the platform's variable names.
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -23,30 +23,26 @@ let css = readFileSync(out, 'utf8');
 const defined = new Set(
   [...readFileSync('styles/tokens.css', 'utf8').matchAll(/(--lgx-[\w-]+)\s*:/g)].map((m) => m[1]),
 );
-const aliases = [...new Set([...css.matchAll(/var\((--(?!lgx-)[\w-]+)/g)].map((m) => m[1]))]
-  .filter((name) => defined.has(`--lgx-${name.slice(2)}`))
-  .sort();
-// Names an app is likely to define itself (shadcn-style `--background`, `--ring`, …) are aliased only
-// on the library's own primitives (`[data-slot]`), never on `:root`, so an app's value is untouched.
-const COMMON =
-  /^--(background|foreground|ring|border|input|primary|secondary|muted|accent|card|popover|destructive)(-|$)/;
-const rule = (selector, names) =>
-  names.length ? `${selector}{${names.map((n) => `${n}:var(--lgx-${n.slice(2)})`).join(';')}}` : '';
+// A source class that names a platform token directly (`duration-(--dur-fast)`,
+// `shadow-[0_0_0_2px_var(--background)]`) is rewritten to read the `--lgx-*` copy. Earlier builds
+// declared aliases instead (`:root{--dur-fast:…}`, `:where([data-slot]){--background:…}`), and
+// shadcn/ui puts `data-slot` on every one of its components, so importing this file recoloured an
+// app's own buttons and inputs outside any view (docs review, 2026-12-14). A rewrite declares nothing
+// on the app's elements, and still reaches the popups our menus open in a portal outside the view.
+// Only `var(` in a value matches: the same text inside a class selector is escaped (`var\(`).
+const rewritten = new Set();
+css = css.replace(/var\((--(?!lgx-|tw-)[\w-]+)(?=[,)])/g, (match, name) => {
+  if (!defined.has(`--lgx-${name.slice(2)}`)) return match;
+  rewritten.add(name);
+  return `var(--lgx-${name.slice(2)}`;
+});
 // The layer order, stated first. Tailwind drops `styles/index.css`'s own order statement from the
 // build, and without one layers rank by first appearance — so an app's `@layer base` reset imported
 // *after* this file would rank above our utilities and strip every view's spacing again (review of
 // AT-8, 2026-12-10). This is Tailwind v4's own order, so a Tailwind host's layers line up unchanged.
 const LAYER_ORDER = '@layer properties;@layer theme,base,components,utilities;';
-css =
-  LAYER_ORDER +
-  rule(
-    ':root',
-    aliases.filter((n) => !COMMON.test(n)),
-  ) +
-  rule(
-    ':where([data-slot])',
-    aliases.filter((n) => COMMON.test(n)),
-  ) +
-  css;
+css = LAYER_ORDER + css;
 writeFileSync(out, css);
-console.log(`styles.css: ${css.length} bytes, ${aliases.length} aliases (${aliases.join(' ')})`);
+console.log(
+  `styles.css: ${css.length} bytes, ${rewritten.size} tokens read as --lgx-* (${[...rewritten].sort().join(' ')})`,
+);
