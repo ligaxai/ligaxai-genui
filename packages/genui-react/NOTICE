@@ -1,0 +1,12 @@
+LigaX GenUI
+Copyright 2026 LigaX
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository also contains third-party files that are not part of the published packages.
+Each keeps its own licence, in the folder beside it:
+
+- packages/genui/tests/a2ui-spec/ — A2UI v1.0 specification files from a2ui-project/a2ui
+  (Apache License 2.0; commit in SOURCE), used by the conformance tests.
+- examples/a2ui-example/recorded/ — A2UI sample surfaces (Apache License 2.0).
+- examples/agui-agent/recorded/ — recorded AG-UI agent streams (MIT License).

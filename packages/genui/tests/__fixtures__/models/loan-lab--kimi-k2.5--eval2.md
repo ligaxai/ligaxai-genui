@@ -1,0 +1,20 @@
+Here is your interactive underwriting simulator. Adjust any slider and the assessment updates live —
+EMI, FOIR, LTV, maximum affordable principal and policy failures all recalculate instantly.
+
+```ligax-ui
+{"v":1,"id":"loan-underwriting","title":"Personal Loan Underwriting Simulator","state":{"income":100000,"existing_emis":10000,"loan":600000,"tenure":48,"rate":14,"cibil":590,"collateral":1000000}}
+{"derive":{"emi":"pmt(rate/1200, tenure, loan)","total_foir":"(emi + existing_emis) / income * 100","ltv":"collateral > 0 ? loan / collateral * 100 : 0","max_foir_emi":"income * 0.5 - existing_emis","max_principal":"max_foir_emi <= 0 ? 0 : abs(pv(rate/1200, tenure, max_foir_emi))","foir_ok":"total_foir <= 50","cibil_ok":"cibil >= 640","ltv_ok":"collateral > 0 ? ltv <= 80 : true","all_ok":"foir_ok && cibil_ok && ltv_ok"}}
+{"t":"root","c":[{"t":"heading","text":"Applicant Inputs","level":2},{"t":"grid","cols":3,"c":[{"t":"slider","bind":"income","label":"Monthly Eligible Income (₹)","min":5000,"max":500000,"step":1000,"fmt":"inr"},{"t":"slider","bind":"existing_emis","label":"Existing Monthly EMIs (₹)","min":0,"max":200000,"step":1000,"fmt":"inr"},{"t":"slider","bind":"loan","label":"Requested Loan Amount (₹)","min":0,"max":5000000,"step":10000,"fmt":"inr"},{"t":"slider","bind":"tenure","label":"Tenure (months)","min":6,"max":360,"step":1,"fmt":"months"},{"t":"slider","bind":"rate","label":"Annual Interest Rate","min":5,"max":36,"step":0.1,"fmt":"pct"},{"t":"slider","bind":"cibil","label":"Credit Bureau Score","min":300,"max":900,"step":1,"fmt":"int"},{"t":"slider","bind":"collateral","label":"Collateral Value (₹)","min":0,"max":50000000,"step":10000,"fmt":"inr"}]},{"t":"divider"},{"t":"heading","text":"Bank Policy Limits","level":3},{"t":"kv","items":[{"label":"Maximum FOIR","value":"50%"},{"label":"Minimum Credit Score","value":"640"},{"label":"Maximum LTV (secured)","value":"80%"}]},{"t":"divider"},{"t":"heading","text":"Assessment Results","level":2},{"t":"stats","items":[{"label":"Monthly EMI","value":"=emi","fmt":"inr"},{"label":"Total FOIR","value":"=total_foir","fmt":"pct","tone":"=foir_ok ? 'success' : 'danger'"},{"label":"LTV","value":"=ltv","fmt":"pct","tone":"=ltv_ok ? 'success' : 'danger'"},{"label":"Max Affordable Principal","value":"=max_principal","fmt":"inr"}]},{"t":"progress","label":"FOIR Utilisation","value":"=total_foir","max":100,"limit":50,"fmt":"pct","tone":"=foir_ok ? 'success' : 'danger'"},{"t":"progress","label":"LTV Utilisation","value":"=ltv","max":100,"limit":80,"fmt":"pct","tone":"=ltv_ok ? 'success' : 'danger'"},{"t":"divider"},{"t":"md","text":"**Requested:** ₹{{fmt(loan,\"inr\")}}  \n**Affordable (FOIR):** ₹{{fmt(max_principal,\"inr\")}}  \n**Surplus / Shortfall:** ₹{{fmt(max_principal - loan,\"inr\")}}"},{"t":"divider"},{"t":"checklist","title":"Policy Check Failures","items":[{"text":"FOIR exceeds 50% limit — currently {{round(total_foir,1)}}%","when":"=!foir_ok","tone":"danger"},{"text":"Credit score below 640 minimum — currently {{cibil}}","when":"=!cibil_ok","tone":"danger"},{"text":"LTV exceeds 80% cap — currently {{round(ltv,1)}}%","when":"=collateral > 0 && !ltv_ok","tone":"danger"}],"pass":{"text":"All policy checks passed — eligible for approval","tone":"success"}},{"t":"callout","title":"Underwriting Decision","text":"{{=all_ok ? 'APPROVE' : 'DECLINE / REFER'}}","tone":"=all_ok ? 'success' : 'danger'"}]}
+```
+
+**How it works**
+
+- **EMI** is calculated with the standard reducing-balance formula (`PMT`).
+- **FOIR** = (new EMI + existing EMIs) ÷ monthly income. The bar turns red if it crosses the 50 %
+  policy line.
+- **LTV** applies only when collateral is greater than zero; for typical unsecured personal loans,
+  set collateral to ₹0 and the LTV check is bypassed.
+- **Max Affordable Principal** is the largest loan that keeps FOIR within 50 %, given the entered
+  tenure and rate. It is recalculated live as you change inputs.
+- The **Decision** box and **failure checklist** update immediately so you can see which parameter
+  is causing a decline or refer in the current scenario.

@@ -1,0 +1,84 @@
+{
+  "name": "@ligaxai/genui-react",
+  "version": "0.0.0",
+  "description": "React renderer for LigaX generative UI: the LigaX catalog, or bring your own components",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ligaxai/ligaxai-genui.git",
+    "directory": "packages/genui-react"
+  },
+  "homepage": "https://github.com/ligaxai/ligaxai-genui/tree/main/packages/genui-react#readme",
+  "bugs": "https://github.com/ligaxai/ligaxai-genui/issues",
+  "keywords": [
+    "ligax",
+    "ligaxai",
+    "generative-ui",
+    "a2ui",
+    "ag-ui",
+    "react",
+    "nextjs"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "AGENTS.md",
+    "llms.txt",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json",
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/build-styles.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ligaxai/genui": "workspace:*",
+    "@base-ui/react": "^1.8.0",
+    "@phosphor-icons/react": "2.1.10",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "echarts": "^6.1.0",
+    "echarts-for-react": "^3.0.6",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwind-merge": "^3.6.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "29.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "tailwindcss": "4.3.2",
+    "@tailwindcss/cli": "4.3.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

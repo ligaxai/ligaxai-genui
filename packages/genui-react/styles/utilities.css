@@ -1,0 +1,893 @@
+/* Copied from ligax-enterprise src/styles/utilities.css with every token renamed `--lgx-*` (see index.css).
+   Change it there first, then copy, so the platform and the package keep one look. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Volt — utilities: type treatments, roundness, layout helpers, form controls,
+   card surfaces, and the surface kits carried over from Aurora until their
+   pages are rebuilt (auth grid, HUD console, app-shell panel).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Roundness (spec §3). `corner-squircle` is progressive enhancement: Chrome 139+
+   and Firefox 159+ draw a continuous corner; Safari falls back to `round`. The
+   concentric helper computes an inner radius from the parent's radius and padding. */
+@utility corner-squircle {
+  corner-shape: squircle;
+}
+@utility corner-round {
+  corner-shape: round;
+}
+@utility rounded-concentric {
+  border-radius: max(calc(var(--r-outer, var(--lgx-r-lg)) - var(--pad, 0px)), var(--lgx-r-xs));
+}
+
+/* ── Numbers: tabular everywhere a figure can change width. ──────────────────── */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Containers and gutters (spec §4.2) ──────────────────────────────────────── */
+@utility gutter {
+  padding-inline: var(--lgx-gutter);
+}
+@utility container-prose {
+  width: 100%;
+  max-width: var(--container-prose);
+  margin-inline: auto;
+  padding-inline: var(--lgx-gutter);
+}
+@utility container-content {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--lgx-gutter);
+}
+@utility container-marketing {
+  width: 100%;
+  max-width: var(--container-marketing);
+  margin-inline: auto;
+  padding-inline: var(--lgx-gutter);
+}
+@utility container-wide {
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: var(--lgx-gutter);
+}
+
+/* Marketing section rhythm: 64 phone · 96 tablet · 128 desktop; hero 160. */
+@utility section-y {
+  padding-block: clamp(4rem, 2rem + 6vw, 8rem);
+}
+@utility hero-y {
+  padding-block: clamp(5rem, 3rem + 7vw, 10rem);
+}
+
+/* Safe-area padding for sticky bars on notched phones. */
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+@utility pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* Card gallery grid: stable card width, never overflows below the minimum. */
+@utility grid-gallery {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* ── Type treatments (spec §5). Eyebrow is the signature label. ──────────────── */
+  .text-eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-weight: 500;
+    font-size: 0.75rem; /* 12 */
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    color: var(--lgx-link);
+  }
+  .dark .text-eyebrow {
+    color: var(--lgx-lime-text);
+  }
+  /* Aurora names kept: overline (muted mono label) and the two mono-title sizes. */
+  .text-overline {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-weight: 500;
+    font-size: 0.6875rem; /* 11 */
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    color: var(--lgx-muted-foreground);
+  }
+  /* Sidebar section heads (Projects, Recent) — high contrast on glass, not muted gray. */
+  .sidebar-section-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    color: var(--lgx-sidebar-foreground);
+  }
+  .text-mono-title {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 1.25rem; /* 20 */
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+  }
+  .text-mono-title-sm {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.875rem; /* 14 */
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+
+  /* ── App shell (floating panel on the canvas) ───────────────────────────────── */
+  /* v4 canvas: colour fields the glass sidebar lenses, a film grain that makes the
+     base read as matte rather than flat paint, and an optional owner backdrop
+     (`--lgx-app-bg-image`, tokens.css). Static on purpose — animating a full-screen
+     background repaints every frame. The opaque main panel covers the middle,
+     so no content ever sits on the colour; the fields show at the edges and
+     through the sidebar. Strength scales with `--lgx-aurora-strength`. */
+  /* Shell canvas: matte base + slow Volt aurora (primary + lime) for glass to lens through.
+     Animation is decorative only — it lives on a pseudo-element so the main panel stays opaque. */
+  html.app-shell-lock,
+  html.app-shell-lock body {
+    overflow: hidden;
+    height: 100%;
+    max-height: 100dvh;
+  }
+
+  .app-canvas {
+    position: relative;
+    isolation: isolate;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      var(--lgx-app-bg-image), var(--lgx-canvas);
+    background-size:
+      160px 160px,
+      cover,
+      auto;
+  }
+  .app-canvas::before {
+    content: '';
+    position: absolute;
+    inset: -12%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: calc(var(--lgx-aurora-mesh-opacity) * var(--lgx-aurora-strength, 1));
+    background:
+      radial-gradient(
+        50% 42% at 12% 14%,
+        color-mix(in oklab, var(--lgx-aurora-blue) 52%, transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        38% 34% at 88% 8%,
+        color-mix(in oklab, var(--lgx-aurora-lime) 40%, transparent),
+        transparent 54%
+      ),
+      radial-gradient(
+        44% 40% at 72% 88%,
+        color-mix(in oklab, var(--lgx-aurora-cyan) 32%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        36% 36% at 16% 78%,
+        color-mix(in oklab, var(--lgx-aurora-violet) 28%, transparent),
+        transparent 56%
+      ),
+      radial-gradient(
+        28% 30% at 52% 42%,
+        color-mix(in oklab, var(--lgx-aurora-magenta) 18%, transparent),
+        transparent 62%
+      );
+    will-change: transform;
+  }
+  .dark .app-canvas::before {
+    background:
+      radial-gradient(
+        50% 42% at 12% 14%,
+        color-mix(in oklab, var(--lgx-aurora-blue) 64%, transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        38% 34% at 88% 8%,
+        color-mix(in oklab, var(--lgx-aurora-lime) 44%, transparent),
+        transparent 54%
+      ),
+      radial-gradient(
+        44% 40% at 72% 88%,
+        color-mix(in oklab, var(--lgx-aurora-cyan) 42%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        36% 36% at 16% 78%,
+        color-mix(in oklab, var(--lgx-aurora-violet) 38%, transparent),
+        transparent 56%
+      ),
+      radial-gradient(
+        28% 30% at 52% 42%,
+        color-mix(in oklab, var(--lgx-aurora-magenta) 26%, transparent),
+        transparent 62%
+      );
+  }
+  .app-canvas::after {
+    content: '';
+    position: absolute;
+    inset: -15%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: calc(0.55 * var(--lgx-aurora-strength, 1));
+    background:
+      radial-gradient(
+        42% 38% at 80% 22%,
+        color-mix(in oklab, var(--lgx-aurora-amber) 22%, transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        48% 44% at 8% 52%,
+        color-mix(in oklab, var(--lgx-aurora-blue) 24%, transparent),
+        transparent 64%
+      ),
+      radial-gradient(
+        34% 32% at 62% 68%,
+        color-mix(in oklab, var(--lgx-aurora-lime) 20%, transparent),
+        transparent 60%
+      );
+    will-change: transform;
+  }
+  .dark .app-canvas::after {
+    opacity: calc(0.72 * var(--lgx-aurora-strength, 1));
+    background:
+      radial-gradient(
+        42% 38% at 80% 22%,
+        color-mix(in oklab, var(--lgx-aurora-amber) 30%, transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        48% 44% at 8% 52%,
+        color-mix(in oklab, var(--lgx-aurora-violet) 28%, transparent),
+        transparent 64%
+      ),
+      radial-gradient(
+        34% 32% at 62% 68%,
+        color-mix(in oklab, var(--lgx-aurora-cyan) 26%, transparent),
+        transparent 60%
+      );
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduce']) .app-canvas::before {
+      animation: var(--animate-aurora-drift);
+    }
+    :root:not([data-motion='reduce']) .app-canvas::after {
+      animation: var(--animate-aurora-drift-alt);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .app-canvas::before {
+      opacity: 0.45;
+      animation: none !important;
+    }
+    .app-canvas::after {
+      opacity: 0.28;
+      animation: none !important;
+    }
+  }
+  :root[data-transparency='reduce'] .app-canvas::before {
+    opacity: 0.4;
+    animation: none !important;
+  }
+  :root[data-transparency='reduce'] .app-canvas::after {
+    opacity: 0.25;
+    animation: none !important;
+  }
+  .dark .app-canvas {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      var(--lgx-app-bg-image), var(--lgx-canvas);
+    background-size:
+      160px 160px,
+      cover,
+      auto;
+  }
+  /* Matte work surface: opaque fill + the same film grain at a lower strength. Opt-in per
+     surface (`matte`); never on a table, input or transcript, where texture under text costs
+     legibility. */
+  .matte {
+    background-color: var(--lgx-surface-1);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+  }
+  .dark .matte {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* The main panel holds the content, so its fill stays opaque; it wears the glass family's lit top
+     lip and inner ring so it reads as the same material as the sidebar beside it. */
+  .app-panel {
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--lgx-border);
+    background: var(--lgx-app-surface);
+    box-shadow:
+      inset 0 1px 0 var(--glass-lip-top),
+      inset 0 0 0 1px var(--glass-rim-inner),
+      var(--shadow-panel);
+  }
+  /* A phone gets the page edge to edge (owner, 2026-12-05): the floating panel — its rounded corners,
+     rim and shadow, with the canvas showing round them — is for the larger screens (the `shell`
+     breakpoint, 787 px), where the shell also puts its gap back. */
+  @media (max-width: 786.98px) {
+    .app-panel {
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+    }
+  }
+  .rounded-panel {
+    border-radius: var(--radius-panel);
+  }
+  .rounded-card-ui {
+    border-radius: var(--radius-card);
+  }
+  .rounded-composer {
+    border-radius: var(--radius-composer);
+  }
+
+  /* ── Shadows ─────────────────────────────────────────────────────────────────── */
+  .shadow-brand {
+    box-shadow: var(--shadow-brand);
+  }
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-card-hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+  .shadow-panel {
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* ── Form controls (Input, Textarea, Select trigger) ─────────────────────────── */
+  /* A field is flat: no resting shadow and no glow. Focus is a 4px brand ring and the border
+     colour, so the active field is still findable from across the room. */
+  .field-control {
+    width: 100%;
+    min-width: 0;
+    height: calc(2.5rem * var(--lgx-scaling));
+    border-radius: var(--lgx-r-md);
+    border: 1px solid var(--lgx-input);
+    background: var(--lgx-background);
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--lgx-foreground);
+    box-shadow: none;
+    outline: none;
+    transition:
+      color var(--lgx-dur-fast) var(--ease-out),
+      box-shadow var(--lgx-dur-fast) var(--ease-out),
+      border-color var(--lgx-dur-fast) var(--ease-out),
+      background-color var(--lgx-dur-fast) var(--ease-out);
+  }
+  /* iOS zooms any input under 16px; on coarse pointers the field grows to 44 and 16px. */
+  @media (pointer: coarse) {
+    .field-control {
+      height: 2.75rem;
+      font-size: 1rem;
+    }
+  }
+  input.field-control,
+  textarea.field-control {
+    display: block;
+  }
+  [data-slot='select-trigger'].field-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+    text-align: left;
+    padding-right: 0.625rem;
+    /* Same corner as a dialog select. `.field-control--sm` would otherwise
+       tighten this to 8px on compact rows such as Appearance. */
+    border-radius: var(--lgx-r-md);
+  }
+  [data-slot='select-trigger'].field-control [data-slot='select-value'] {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .field-control::placeholder {
+    color: color-mix(in oklab, var(--lgx-muted-foreground) 72%, transparent);
+  }
+  .field-control:hover:not(:disabled):not([aria-disabled='true']):not([aria-invalid='true']) {
+    border-color: color-mix(in oklab, var(--lgx-ring) 45%, var(--lgx-input));
+  }
+  .field-control:focus-visible,
+  .field-control:focus-within {
+    outline: none;
+    border-color: var(--lgx-ring);
+    box-shadow: 0 0 0 4px var(--lgx-field-focus-ring);
+  }
+  .field-control:disabled,
+  .field-control[aria-disabled='true'] {
+    pointer-events: none;
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .field-control[aria-invalid='true'] {
+    border-color: var(--lgx-destructive);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--lgx-destructive) 18%, transparent);
+  }
+  .dark .field-control {
+    background: color-mix(in oklab, var(--lgx-input) 30%, transparent);
+    box-shadow: none;
+  }
+  .dark .field-control:hover:not(:disabled):not([aria-disabled='true']) {
+    background: color-mix(in oklab, var(--lgx-input) 42%, transparent);
+  }
+  .dark .field-control:focus-visible,
+  .dark .field-control:focus-within {
+    background: color-mix(in oklab, var(--lgx-input) 48%, transparent);
+    box-shadow: 0 0 0 4px var(--lgx-field-focus-ring);
+  }
+  /* A menu trigger keeps focus after its popup closes. Hold the glow for the open
+     state only, so a closed trigger falls back to the resting field. */
+  .field-control--menu:focus-visible,
+  .field-control--menu:focus-within {
+    border-color: var(--lgx-input);
+    box-shadow: none;
+  }
+  .dark .field-control--menu:focus-visible,
+  .dark .field-control--menu:focus-within {
+    background: color-mix(in oklab, var(--lgx-input) 30%, transparent);
+    box-shadow: none;
+  }
+  .field-control--menu[data-popup-open] {
+    border-color: var(--lgx-ring);
+    box-shadow: 0 0 0 4px var(--lgx-field-focus-ring);
+  }
+  .dark .field-control--menu[data-popup-open] {
+    background: color-mix(in oklab, var(--lgx-input) 48%, transparent);
+    box-shadow: 0 0 0 4px var(--lgx-field-focus-ring);
+  }
+  /* Below-the-fold marketing sections skip layout and paint until they approach the viewport
+     (web.dev measured a 7× render cut on long pages). The intrinsic size keeps the scrollbar
+     honest before the section has rendered. */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+  }
+  /* The inline icon wakes up with the field. */
+  .field-wrap {
+    position: relative;
+  }
+  .field-wrap > svg {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 1rem;
+    height: 1rem;
+    translate: 0 -50%;
+    pointer-events: none;
+    color: var(--lgx-muted-foreground);
+    transition: color var(--lgx-dur-fast) var(--ease-out);
+  }
+  .field-wrap:focus-within > svg {
+    color: var(--lgx-link);
+  }
+  .field-control-textarea {
+    height: auto;
+    min-height: 5.5rem;
+    field-sizing: content;
+    resize: vertical;
+  }
+  .field-control--sm {
+    height: 2rem;
+    min-height: 2rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    border-radius: var(--lgx-r-sm);
+  }
+  /* The small field is a laptop density, not a smaller finger: it grows to 44 on touch too.
+     Stated after `--sm` so it wins the cascade at equal specificity. */
+  @media (pointer: coarse) {
+    .field-control--sm {
+      height: 2.75rem;
+      min-height: 2.75rem;
+      font-size: 1rem;
+    }
+  }
+  .field-control--icon-start {
+    padding-left: 2.5rem;
+  }
+  .field-control--icon-start-sm {
+    padding-left: 2rem;
+  }
+  .field-control--icon-end {
+    padding-right: 2.25rem;
+  }
+  .field-control-plain {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: inherit;
+    font: inherit;
+    resize: none;
+  }
+  .field-control-plain::placeholder {
+    color: color-mix(in oklab, var(--lgx-muted-foreground) 72%, transparent);
+  }
+  /* `.dark .field-control` is two classes deep, so the plain reset has to be restated under
+     `.dark` too — otherwise an InputGroup's inner input paints its own fill and lip a second
+     time and reads as a box inside a box (it did, on the phone slices). */
+  .field-control-plain:hover:not(:disabled):not([aria-disabled='true']),
+  .field-control-plain:focus,
+  .field-control-plain:focus-visible,
+  .dark .field-control-plain,
+  .dark .field-control-plain:hover:not(:disabled):not([aria-disabled='true']),
+  .dark .field-control-plain:focus-visible,
+  .dark .field-control-plain:focus-within {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+  /* A plain field (chat composer, inline editor) is still a 44 px target on touch; the reset's
+     `min-height: 0` above would otherwise beat a `pointer-coarse:min-h-11` at the call site. */
+  @media (pointer: coarse) {
+    .field-control-plain {
+      min-height: 2.75rem;
+    }
+  }
+  .field-control--ringless:focus-visible {
+    outline: none;
+    border-color: color-mix(in oklab, var(--lgx-ring) 38%, var(--lgx-input));
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* ── Card surfaces ───────────────────────────────────────────────────────────── */
+  /* The rim: a 1px gradient border, bright at the top and fading to the hairline, drawn with a
+     mask so it follows any radius (including a squircle) without a second element in the DOM. The
+     card's own `border` stays as the fallback for browsers without mask-composite. */
+  /* Cursor-following glow rim: the pointer lights the border from where it is. `--spot-x/y` are
+     set by the Spotlight component; nothing re-renders. Drawn with a mask, so the card must use
+     round corners (`corner-round`) — a squircle border and a round mask do not coincide. */
+  .card-glow-rim {
+    position: relative;
+    corner-shape: round;
+  }
+  .card-glow-rim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    background:
+      radial-gradient(
+        260px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+        color-mix(in oklab, var(--lgx-primary) 85%, transparent),
+        transparent 65%
+      ),
+      linear-gradient(
+        180deg,
+        var(--glass-lip-top) 0%,
+        color-mix(in oklab, var(--lgx-border) 60%, transparent) 38%,
+        color-mix(in oklab, var(--lgx-border) 60%, transparent) 100%
+      );
+    opacity: var(--spot-o, 0);
+    transition: opacity var(--lgx-dur-base) var(--ease-out);
+  }
+  .card-bento {
+    transition:
+      transform var(--lgx-dur-emphasis) var(--ease-out),
+      box-shadow var(--lgx-dur-emphasis) var(--ease-out),
+      border-color var(--lgx-dur-emphasis) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .card-bento:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: color-mix(in oklab, var(--lgx-ring) 22%, var(--lgx-border));
+    }
+  }
+  .card-interactive {
+    transition:
+      transform var(--lgx-dur-base) var(--ease-out),
+      box-shadow var(--lgx-dur-base) var(--ease-out),
+      border-color var(--lgx-dur-base) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .card-interactive:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong, var(--lgx-input));
+      box-shadow: var(--shadow-md);
+    }
+  }
+  .card-interactive:active {
+    transform: scale(0.99);
+    transition-duration: var(--lgx-dur-instant);
+  }
+
+  /* ── Keycap: a physical key, not a code span. The bottom lip is the key's edge. ── */
+  .kbd-chip {
+    background: linear-gradient(
+      to bottom,
+      var(--lgx-surface-2),
+      color-mix(in oklab, var(--lgx-surface-2) 80%, var(--lgx-surface-3))
+    );
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--lgx-border) 90%, transparent),
+      inset 0 1px 0 var(--glass-lip-top),
+      inset 0 -1px 0 color-mix(in oklab, var(--lgx-foreground) 8%, transparent);
+  }
+
+  /* ── Data table chrome ───────────────────────────────────────────────────────── */
+  /* The header stays put and turns to frosted glass once rows scroll under it. */
+  .table-sticky-head thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .table-sticky-head thead tr {
+    background: color-mix(in oklab, var(--lgx-card) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: inset 0 -1px 0 var(--border-strong, var(--lgx-border));
+  }
+
+  /* ── Overlay anatomy: the footer is a tray, the header owns the title ───────── */
+  .overlay-footer-tray {
+    background: color-mix(in oklab, var(--lgx-surface-2) 70%, transparent);
+    box-shadow: inset 0 1px 0 var(--lgx-border);
+  }
+  .overlay-scrim {
+    background: oklch(0.15 0.025 262 / 0.42);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .dark .overlay-scrim {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  /* The same ink wash without a blur: for a scrim that sits under a surface which already
+     blurs (the phone sidebar sheet), so a phone never stacks two blurred layers. */
+  .overlay-scrim-flat {
+    background: oklch(0.15 0.025 262 / 0.45);
+  }
+  .dark .overlay-scrim-flat {
+    background: rgba(0, 0, 0, 0.55);
+  }
+  :root[data-transparency='reduce'] .overlay-scrim,
+  :root[data-transparency='reduce'] .table-sticky-head thead tr {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .grab-handle {
+    width: 2.25rem;
+    height: 0.3125rem;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--lgx-foreground) 22%, transparent);
+    margin-inline: auto;
+  }
+
+  /* ── Circular feature badge (empty states, feature moments) ──────────────────── */
+  .feature-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--lgx-r-full);
+    background: radial-gradient(
+      circle at 50% 35%,
+      color-mix(in oklab, var(--lgx-primary) 24%, var(--lgx-card)),
+      var(--lgx-card) 72%
+    );
+    border: 1px solid color-mix(in oklab, var(--lgx-primary) 28%, var(--lgx-border));
+    box-shadow: var(--shadow-brand);
+    color: var(--lgx-link);
+  }
+  .dark .feature-badge {
+    background: radial-gradient(
+      circle at 50% 35%,
+      color-mix(in oklab, var(--lgx-primary) 30%, var(--lgx-card)),
+      color-mix(in oklab, var(--lgx-card) 90%, transparent) 72%
+    );
+    color: var(--lgx-brand-strong);
+  }
+
+  /* ── Grid backgrounds ────────────────────────────────────────────────────────── */
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--color-black) 6%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--color-black) 6%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: var(--lgx-grid-size) var(--lgx-grid-size);
+  }
+  .bg-grid-pattern-dark {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--color-white) 11%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--color-white) 11%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: var(--lgx-grid-size) var(--lgx-grid-size);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   KPI cards, both themes - the reference board's `.kpi`. One treatment for every metric card
+   (`KpiTile`, `KpiMetricCard`, `AgentStatCard`), keyed on `data-kpi-card` so no page restyles its own:
+   the vertical card fade, a glow of the metric's hue rising from the bottom edge, a glowing dot in
+   place of the icon chip, and a monospace tabular figure. The vertical fade comes from `--lgx-card-gradient`, which only the dark theme defines.
+   The hue is `--kpi-hue`, set from the metric (or the RAG / accent) and read by the glow and the dot.
+   ═══════════════════════════════════════════════════════════════════════════ */
+[data-kpi-card] {
+  --kpi-hue: var(--lgx-primary);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  background-image: var(--lgx-card-gradient);
+  box-shadow: var(--shadow-card);
+}
+[data-kpi-card][data-metric='activity'] {
+  --kpi-hue: var(--lgx-metric-activity);
+}
+[data-kpi-card][data-metric='spend'] {
+  --kpi-hue: var(--lgx-metric-spend);
+}
+[data-kpi-card][data-metric='speed'] {
+  --kpi-hue: var(--lgx-metric-speed);
+}
+[data-kpi-card][data-metric='people'] {
+  --kpi-hue: var(--lgx-metric-people);
+}
+[data-kpi-card][data-metric='capacity'] {
+  --kpi-hue: var(--lgx-metric-capacity);
+}
+[data-kpi-card][data-metric='connections'] {
+  --kpi-hue: var(--lgx-metric-connections);
+}
+[data-kpi-card][data-metric='quality'] {
+  --kpi-hue: var(--lgx-metric-quality);
+}
+[data-kpi-card][data-metric='coverage'] {
+  --kpi-hue: var(--lgx-metric-coverage);
+}
+[data-kpi-card][data-kpi-accent='emerald'] {
+  --kpi-hue: var(--lgx-success);
+}
+[data-kpi-card][data-kpi-accent='amber'] {
+  --kpi-hue: var(--lgx-warning);
+}
+[data-kpi-card][data-kpi-accent='red'] {
+  --kpi-hue: var(--lgx-destructive);
+}
+[data-kpi-card][data-kpi-accent='default'] {
+  --kpi-hue: var(--lgx-n-text-faint);
+}
+/* The light edge (a 3px bar) becomes the glow. */
+[data-kpi-card]::before {
+  display: none;
+}
+[data-kpi-card]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 75%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 135%, var(--kpi-hue), transparent 70%);
+  opacity: 0.2;
+}
+[data-kpi-card] [data-kpi-chip] {
+  display: none;
+}
+[data-kpi-card] [data-kpi-label]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--kpi-hue);
+  box-shadow: 0 0 10px var(--kpi-hue);
+}
+[data-kpi-card] [data-kpi-value] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+/* ── The home composer and its tabs (HomePrompt `ModeTabs`, PLAN-2026-12-05-home-launchpad R10) ──
+   The tab is cut from the composer, so the two must share one rim and one fill exactly. Both colours
+   are **opaque** — a translucent rim (the brand at 60 %) showed through the composer's 94 % glass
+   fill as a blue tint on focus while the tab stayed white, and a translucent rim over the page reads
+   lighter on the tab than over the composer. The composer's glass recipe (its own 1 px ring, inset
+   lips, blur and translucent fill) is off here for the same reason: it drew a second, darker edge
+   inside the rim the tab does not have. Unlayered, so it wins over the layered utilities it replaces. */
+.home-composer {
+  --tab-fill: var(--lgx-card);
+  --tab-rim: var(--lgx-border);
+}
+.home-composer:has(.rounded-composer:focus-within) {
+  --tab-rim: color-mix(in oklab, var(--lgx-primary) 60%, var(--lgx-card));
+}
+.dark .home-composer {
+  --tab-rim: color-mix(in oklab, white 12%, var(--lgx-card));
+}
+.dark .home-composer:has(.rounded-composer:focus-within) {
+  --tab-rim: color-mix(in oklab, var(--lgx-primary) 60%, var(--lgx-card));
+}
+/* The rim (the 1 px wrapper) and the fill (the box inside it). In the utilities layer and
+   `!important`: the shared composer sets its dark rim with `!important` utilities, and an
+   important declaration in a layer beats an unlayered one — so these must be layered and more
+   specific to win in both themes. */
+@layer utilities {
+  .home-composer .rounded-composer:has(> .rounded-composer) {
+    background: var(--tab-rim) !important;
+    box-shadow: none !important;
+    transition: background-color 150ms ease-out;
+  }
+  /* `isolation: auto` too: `glass-strong` isolates this box, which made it a stacking context, and the
+     "+" menu inside it could then only be drawn over the tabs by lifting the whole panel — which lifted
+     the composer's rim over the tab's foot and drew a line there (owner 2026-12-07). With the blur off
+     there is nothing left to isolate. */
+  .home-composer .rounded-composer > .rounded-composer:not(.border-dashed) {
+    background: var(--tab-fill) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    isolation: auto !important;
+  }
+}

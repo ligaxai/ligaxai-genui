@@ -1,0 +1,21 @@
+{"v":1,"id":"loan-lab","title":"Underwriting decision lab","subtitle":"Retail loan · illustrative policy · INR","display":"inline","h":640,"state":{"scenario":"Low credit score","income":100000,"emis":10000,"loan":600000,"months":48,"rate":14,"score":590,"collateral":0,"identity":"Verified","fraud":false,"maxFoir":50,"minScore":640}}
+{"derive":{"emi":"pmt(rate/1200, months, loan)","foir":"(emi + emis) / income * 100","ltv":"collateral > 0 ? loan / collateral * 100 : 0","maxPrincipal":"pv(rate/1200, months, max(0, income * maxFoir / 100 - emis))","outside":"score < minScore || foir > maxFoir || (collateral > 0 && ltv > 80) || identity != 'Verified' || fraud"}}
+{"id":"root","t":"stack","c":["scenarios","inputs","policyHead","policy","results","foirBar","verdict","acts"]}
+{"id":"scenarios","t":"presets","label":"Choose a borrower scenario","options":[{"label":"Strong salaried applicant","note":"Comfortable income and a clean bureau record.","set":{"income":180000,"emis":5000,"loan":1200000,"score":780,"months":60}},{"label":"Low credit score","note":"Income is sufficient, but the bureau score fails the sample credit policy.","set":{"income":100000,"emis":10000,"loan":600000,"score":590,"months":48}},{"label":"Borderline affordability","note":"A reasonable score does not overcome excessive debt.","set":{"income":70000,"emis":28000,"loan":900000,"score":712,"months":60}}]}
+{"id":"inputs","t":"grid","cols":2,"c":["income","emis","loan","score","months","rate","collateral","identity"]}
+{"id":"income","t":"slider","bind":"income","label":"Monthly eligible income","min":10000,"max":500000,"step":5000,"fmt":"inr"}
+{"id":"emis","t":"slider","bind":"emis","label":"Existing monthly EMIs","min":0,"max":200000,"step":1000,"fmt":"inr"}
+{"id":"loan","t":"slider","bind":"loan","label":"Requested loan","min":50000,"max":10000000,"step":50000,"fmt":"inr"}
+{"id":"score","t":"slider","bind":"score","label":"Credit bureau score","min":300,"max":900,"step":1}
+{"id":"months","t":"slider","bind":"months","label":"Loan tenure","min":6,"max":360,"step":6,"fmt":"months"}
+{"id":"rate","t":"slider","bind":"rate","label":"Annual interest rate","min":6,"max":30,"step":0.25,"fmt":"pct"}
+{"id":"collateral","t":"slider","bind":"collateral","label":"Collateral value (0 = unsecured)","min":0,"max":20000000,"step":100000,"fmt":"inr"}
+{"id":"identity","t":"segmented","bind":"identity","label":"Identity verification status","options":["Verified","Pending","Failed"]}
+{"id":"policyHead","t":"heading","text":"Sample bank policy","level":3,"sub":"Editable thresholds"}
+{"id":"policy","t":"grid","cols":2,"c":["maxFoirIn","minScoreIn"]}
+{"id":"maxFoirIn","t":"slider","bind":"maxFoir","label":"Maximum FOIR","min":30,"max":80,"step":1,"fmt":"pct"}
+{"id":"minScoreIn","t":"slider","bind":"minScore","label":"Minimum credit score","min":500,"max":800,"step":5}
+{"id":"results","t":"stats","items":[{"label":"Proposed monthly EMI","value":"=emi","fmt":"inr"},{"label":"Total FOIR","value":"=foir","fmt":"pct","tone":"=foir > maxFoir ? 'danger' : 'neutral'"},{"label":"Maximum affordable principal","value":"=maxPrincipal","fmt":"inr"},{"label":"Loan-to-value","value":"=collateral > 0 ? fmt(ltv, 'pct') : 'Unsecured'"}]}
+{"id":"foirBar","t":"progress","label":"FOIR versus policy limit","value":"=foir","max":100,"limit":"=maxFoir","fmt":"pct","tone":"=foir > maxFoir ? 'danger' : 'brand'"}
+{"id":"verdict","t":"checklist","title":"Outside sample policy","items":[{"text":"Credit score below sample policy minimum","when":"score < minScore","tone":"danger"},{"text":"Total monthly obligations exceed sample FOIR limit","when":"foir > maxFoir","tone":"danger"},{"text":"Loan-to-value exceeds sample 80% limit","when":"collateral > 0 && ltv > 80","tone":"danger"},{"text":"Identity verification is not complete","when":"identity != 'Verified'","tone":"warning"},{"text":"Document fraud alert raised","when":"fraud","tone":"danger"}],"pass":"Within sample policy"}
+{"id":"acts","t":"actions","items":[{"label":"Copy assessment","do":"copy","text":"EMI {{fmt(emi,'inr')}}, FOIR {{round(foir,1)}}% against {{maxFoir}}%, score {{score}}."},{"label":"Recommend next steps","do":"ask","include":["income","emis","loan","months","rate","score","foir","emi","outside"],"variant":"primary"},{"label":"Reset simulator","do":"reset","variant":"ghost"}]}

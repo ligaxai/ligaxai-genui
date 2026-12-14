@@ -1,0 +1,493 @@
+/**
+ * The files `genui init` writes, as text. Each one is small, commented in plain words, and uses only
+ * the public entry points (`@ligaxai/genui`, `/server`, `/adapters`, `@ligaxai/genui-react`), so what
+ * a developer reads here is what they would write by hand from the README.
+ *
+ * Env values never appear: the generated code reads `process.env[NAME]` on the server, and the key
+ * names are the only thing that ends up in a file.
+ */
+
+import type { DraftComponent } from './props';
+
+export type Source = 'ligax' | 'ag-ui' | 'model';
+
+export interface EnvNames {
+  ligax: { baseUrl: string; apiKey: string; profileId: string };
+  agUi: { url: string };
+  model: { baseUrl: string; apiKey: string; name: string };
+}
+
+export const DEFAULT_ENV: EnvNames = {
+  ligax: { baseUrl: 'LIGAX_BASE_URL', apiKey: 'LIGAX_API_KEY', profileId: 'LIGAX_PROFILE_ID' },
+  agUi: { url: 'AGUI_URL' },
+  model: { baseUrl: 'MODEL_BASE_URL', apiKey: 'MODEL_API_KEY', name: 'MODEL_NAME' },
+};
+
+/** The env names one source reads, in the order `.env.example` lists them. */
+export function envNamesFor(source: Source, env: EnvNames): string[] {
+  if (source === 'ligax') return [env.ligax.baseUrl, env.ligax.apiKey, env.ligax.profileId];
+  if (source === 'ag-ui') return [env.agUi.url];
+  return [env.model.baseUrl, env.model.apiKey, env.model.name];
+}
+
+/** A wrapped component, ready for the templates. */
+export interface WrappedComponent {
+  draft: DraftComponent;
+  /** Import path from the chat component to the component's file (no extension). */
+  importPath: string;
+  exportStyle: 'named' | 'default' | 'unknown';
+  /** The file, relative to the project, for comments. */
+  file: string;
+}
+
+export interface RouteInput {
+  source: Source;
+  env: EnvNames;
+  /** Import path from the route file to the drafted catalogue, when components are wrapped. */
+  catalogImport?: string;
+  /** `next`: an App Router route file. `example`: a framework-free handler to mount by hand. */
+  flavour: 'next' | 'example';
+}
+
+const JSON_ERROR = `const fail = (error: string, status: number) =>
+  new Response(JSON.stringify({ error }), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });`;
+
+/**
+ * Who may use the route. It holds a key, so an open route would let anyone on the internet spend it
+ * and run the agent with its tools: the generated route refuses everyone until \`currentUserId\` is
+ * filled in, and refuses a browser POST from another site.
+ */
+const CALLER_CHECK = `// Who is asking: return the signed-in user's id from your session or auth library. Until you do,
+// this route refuses every request — it holds a key, and an open route lets anyone spend it.
+async function currentUserId(request: Request): Promise<string | null> {
+  void request;
+  return null; // TODO: e.g. \`(await auth())?.user?.id ?? null\`
+}
+
+// A browser POST from another site carries an Origin that is not this one. (Behind a proxy that
+// rewrites Host, compare against your public origin instead.)
+function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}`;
+
+const GUARD = `  if (!sameOrigin(request)) return fail('Cross-site request refused.', 403);
+  const userId = await currentUserId(request);
+  if (!userId) return fail('Sign in first. (Developer: fill in currentUserId in this file.)', 401);`;
+
+/** A view's button press: checked here and written for the model on the server, never by the browser. */
+const READ_ASK = `  // A button pressed in a view arrives as \`ask\`. It is checked here and written for the model on the
+  // server (the values the person set included), so the browser never writes what the agent is told.
+  let input = message;
+  if (body?.ask !== undefined) {
+    const parsed = parseAskEvent(body.ask);
+    if ('error' in parsed) return fail(\`The view's event was refused: \${parsed.error}\`, 400);
+    input = \`\${askEventForModel(parsed.event)}\\n\\n\${message}\`;
+  }`;
+
+const READ_MESSAGE = `  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
+  if (!message || message.length > 8000) return fail('Send { "message": "…" } (up to 8000 characters).', 400);`;
+
+function routeHeader(input: RouteInput, what: string): string {
+  const mount =
+    input.flavour === 'next'
+      ? ' * Next.js App Router: this file answers `POST /api/genui`.'
+      : [
+          ' * Example server route (this project has no server routes of its own). Serve `POST` below at',
+          ' * `/api/genui` from your server: it takes a standard `Request` and returns a `Response`, so it',
+          ' * fits Next.js, Hono, Remix, a Cloudflare/Vercel function, or Express through a fetch adapter.',
+        ].join('\n');
+  return `/**
+ * ${what}
+ *
+${mount}
+ * Generated by \`genui init\`; edit freely. Keys are read from the server environment and never
+ * reach the browser (do not rename them to NEXT_PUBLIC_*).
+ */`;
+}
+
+function ligaxRoute(input: RouteInput): string {
+  const { baseUrl, apiKey, profileId } = input.env.ligax;
+  const wrap = !!input.catalogImport;
+  const imports = wrap
+    ? `import { LIGAX_CATALOG_ID, a2uiCatalog, askEventForModel, parseAskEvent } from '@ligaxai/genui';
+
+import { appComponents } from '${input.catalogImport}';`
+    : `import { askEventForModel, parseAskEvent } from '@ligaxai/genui';`;
+  const ui = wrap
+    ? `      ui: {
+        // Naming catalogues needs "Interactive answers in your app" on the API profile: with it off,
+        // LigaX refuses the run (ui_not_enabled) rather than drop your components without a word.
+        mode: 'auto',
+        catalogs: [LIGAX_CATALOG_ID, appComponents.id],
+        // Your own components, as an A2UI catalogue (names, props, descriptions only; LigaX caps it at 16 KB).
+        inline_catalog: { catalogId: inline.catalogId, components: inline.components },
+      },`
+    : `      // The LigaX components. If the API profile has interactive answers off, the answer is plain text.
+      ui: { mode: 'auto' },`;
+  return `${routeHeader(input, 'Asks a LigaX agent (its API profile) and streams the answer back, views included.')}
+${imports}
+
+${JSON_ERROR}
+
+${CALLER_CHECK}
+${wrap ? '\nconst inline = a2uiCatalog(appComponents);\n' : ''}
+export async function POST(request: Request): Promise<Response> {
+${GUARD}
+  const baseUrl = process.env.${baseUrl};
+  const apiKey = process.env.${apiKey};
+  const profileId = process.env.${profileId};
+  if (!baseUrl || !apiKey || !profileId)
+    return fail('Set ${baseUrl}, ${apiKey} and ${profileId} in the server environment.', 503);
+
+${READ_MESSAGE}
+${READ_ASK}
+  const conversationId = typeof body?.conversationId === 'string' ? body.conversationId : undefined;
+
+  const upstream = await fetch(\`\${baseUrl.replace(/\\/+$/, '')}/api/public/v1/runs\`, {
+    method: 'POST',
+    headers: {
+      authorization: \`Bearer \${apiKey}\`,
+      'content-type': 'application/json',
+      accept: 'text/event-stream',
+    },
+    body: JSON.stringify({
+      profile_id: profileId,
+      input,
+      mode: 'stream',
+      // The signed-in user: LigaX keeps each user's conversations apart, so one user can never
+      // continue another's even with its id.
+      end_user: { id: userId },
+      ...(conversationId ? { conversation_id: conversationId } : {}),
+      // Set here, never by the browser: LigaX adds the drawing instructions on its side.
+${ui}
+    }),
+  });
+  if (!upstream.ok || !upstream.body) {
+    // LigaX's own error wording is safe to show; nothing of the key is in it.
+    const err = (await upstream.json().catch(() => null)) as { error?: { message?: string } } | null;
+    return fail(err?.error?.message ?? \`LigaX answered \${upstream.status}.\`, 502);
+  }
+  // The run's event stream is passed through as it is; the page reads it with \`fromLigaxRun\`.
+  const headers = new Headers({ 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+  for (const name of ['x-run-id', 'x-conversation-id']) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return new Response(upstream.body, { headers });
+}
+`;
+}
+
+function agUiRoute(input: RouteInput): string {
+  const { url } = input.env.agUi;
+  const note = input.catalogImport
+    ? `
+// Your agent decides what it draws. For it to use your own components, give it their names and props
+// (see ${input.catalogImport}.ts; \`a2uiCatalog(appComponents)\` from '@ligaxai/genui' is the A2UI form).
+`
+    : '';
+  return `${routeHeader(input, 'Forwards a question to your AG-UI agent and streams its events back to the page.')}
+${JSON_ERROR}
+
+${CALLER_CHECK}
+${note}
+export async function POST(request: Request): Promise<Response> {
+${GUARD}
+  const agentUrl = process.env.${url};
+  if (!agentUrl) return fail('Set ${url} in the server environment.', 503);
+
+${READ_MESSAGE}
+  // A person's click on a view arrives as \`forwardedProps\` (from \`agUiActionInput\` on the page).
+  const forwardedProps =
+    body?.forwardedProps && typeof body.forwardedProps === 'object' ? body.forwardedProps : {};
+
+  // One AG-UI run: the standard \`RunAgentInput\`. Keep threadId stable to continue a conversation.
+  const upstream = await fetch(agentUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+    body: JSON.stringify({
+      threadId: typeof body?.threadId === 'string' ? body.threadId : crypto.randomUUID(),
+      runId: crypto.randomUUID(),
+      messages: [{ id: crypto.randomUUID(), role: 'user', content: message }],
+      tools: [],
+      context: [],
+      state: {},
+      forwardedProps,
+    }),
+  });
+  if (!upstream.ok || !upstream.body) return fail(\`The agent answered \${upstream.status}.\`, 502);
+  // AG-UI events as they come; the page reads them with \`fromAgUi\`.
+  return new Response(upstream.body, {
+    headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' },
+  });
+}
+`;
+}
+
+function modelRoute(input: RouteInput): string {
+  const { baseUrl, apiKey, name } = input.env.model;
+  const wrap = !!input.catalogImport;
+  const imports = wrap
+    ? `import { askEventForModel, parseAskEvent } from '@ligaxai/genui';
+import { fromModelStream } from '@ligaxai/genui/adapters';
+import { createUiStream, genuiInstructions, toSseStream } from '@ligaxai/genui/server';
+
+import { appCatalog } from '${input.catalogImport}';`
+    : `import { LIGAX_CATALOG, askEventForModel, parseAskEvent } from '@ligaxai/genui';
+import { fromModelStream } from '@ligaxai/genui/adapters';
+import { createUiStream, genuiInstructions, toSseStream } from '@ligaxai/genui/server';`;
+  const catalog = wrap ? 'appCatalog' : 'LIGAX_CATALOG';
+  return `${routeHeader(input, 'Asks your own OpenAI-compatible model (vLLM, Ollama, LM Studio, OpenRouter, a gateway) and streams its answer back as AG-UI events.')}
+${imports}
+
+${JSON_ERROR}
+
+${CALLER_CHECK}
+
+// What the model needs to know to draw: the components it may use and how to write a view.
+const SYSTEM_PROMPT = \`You are a helpful assistant.\\n\\n\${genuiInstructions({ catalogs: [${catalog}] })}\`;
+
+export async function POST(request: Request): Promise<Response> {
+${GUARD}
+  const baseUrl = process.env.${baseUrl};
+  const apiKey = process.env.${apiKey};
+  const model = process.env.${name};
+  if (!baseUrl || !model) return fail('Set ${baseUrl} and ${name} in the server environment.', 503);
+
+${READ_MESSAGE}
+${READ_ASK}
+
+  const upstream = await fetch(\`\${baseUrl.replace(/\\/+$/, '')}/chat/completions\`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      // Optional: a local model often needs no key.
+      ...(apiKey ? { authorization: \`Bearer \${apiKey}\` } : {}),
+    },
+    body: JSON.stringify({
+      model,
+      stream: true,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: input },
+      ],
+    }),
+  });
+  if (!upstream.ok || !upstream.body) return fail(\`The model answered \${upstream.status}.\`, 502);
+  // The model's text → AG-UI events (each view also as an A2UI surface), sent as SSE.
+  return new Response(toSseStream(createUiStream(fromModelStream(upstream), { catalogs: [${catalog}] })), {
+    headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' },
+  });
+}
+`;
+}
+
+export function routeFile(input: RouteInput): string {
+  if (input.source === 'ligax') return ligaxRoute(input);
+  if (input.source === 'ag-ui') return agUiRoute(input);
+  return modelRoute(input);
+}
+
+export interface ChatInput {
+  source: Source;
+  useClient: boolean;
+  /** Import path from the chat component to the drafted catalogue. */
+  catalogImport?: string;
+  wrapped: WrappedComponent[];
+}
+
+function wrappedImports(wrapped: WrappedComponent[]): string {
+  return wrapped
+    .map((w) => {
+      const name = w.draft.name;
+      if (w.exportStyle === 'default') return `import ${name} from '${w.importPath}';`;
+      const todo =
+        w.exportStyle === 'unknown' ? ` // TODO: check how ${w.file} exports ${name}` : '';
+      return `import { ${name} } from '${w.importPath}';${todo}`;
+    })
+    .join('\n');
+}
+
+function componentMap(wrapped: WrappedComponent[]): string {
+  const lines = wrapped.map(
+    (w) =>
+      `  ${w.draft.name}: ({ props }) => <${w.draft.name} {...(props as React.ComponentProps<typeof ${w.draft.name}>)} />,`,
+  );
+  return `
+// Your components, by catalogue name. Each gets the props the model wrote, already checked against the
+// catalogue's schemas (and \`sendAction\`, if you declare actions there and want buttons to reach the agent).
+const COMPONENTS: GenUiComponents = {
+${lines.join('\n')}
+};
+`;
+}
+
+export function chatFile(input: ChatInput): string {
+  const { source, wrapped } = input;
+  const wrap = !!input.catalogImport && wrapped.length > 0;
+  const adapter =
+    source === 'ligax'
+      ? 'fromLigaxRun'
+      : source === 'ag-ui'
+        ? 'agUiActionInput, fromAgUi'
+        : 'fromAgUi';
+  const reactTypes = wrap ? 'type GenUiComponents, type TextSource' : 'type TextSource';
+  const reader = source === 'ligax' ? 'fromLigaxRun(response)' : 'fromAgUi(response)';
+  const how =
+    source === 'ligax'
+      ? 'the LigaX run stream, read with `fromLigaxRun`'
+      : source === 'ag-ui'
+        ? "your agent's AG-UI events, read with `fromAgUi`"
+        : 'AG-UI events built from your model, read with `fromAgUi`';
+
+  const extraBody =
+    source === 'ligax'
+      ? ', conversationId: conversationId.current, ...extra'
+      : source === 'ag-ui'
+        ? ', threadId: threadId.current, ...extra'
+        : ', ...extra';
+  const refs =
+    source === 'ligax'
+      ? `  // LigaX keeps the conversation; its id comes back on each answer.
+  const conversationId = React.useRef<string | null>(null);
+`
+      : source === 'ag-ui'
+        ? `  // One AG-UI thread for this chat, so the agent sees one conversation.
+  const threadId = React.useRef(crypto.randomUUID());
+`
+        : '';
+  const sendSignature = 'message: string, extra: object = {}';
+  const afterOk =
+    source === 'ligax'
+      ? `    conversationId.current = response.headers.get('x-conversation-id') ?? conversationId.current;
+`
+      : '';
+  const onAsk =
+    source === 'ag-ui'
+      ? '(event, message) => void send(message, agUiActionInput(event, message))'
+      : '(event, message) => void send(message, { ask: event })';
+
+  return `${input.useClient ? "'use client';\n\n" : ''}/**
+ * A chat box whose answers can draw interactive views: tables, charts, forms, calculators${wrap ? ' and your own components' : ''}.
+ * It sends the question to \`/api/genui\` (your server route, where the keys stay) and draws the reply
+ * as it streams: ${how}.
+ *
+ * Generated by \`genui init\`; edit freely.
+ */
+import * as React from 'react';
+
+import { ${adapter} } from '@ligaxai/genui/adapters';
+import { GenUiMessage, GenUiProvider, useGenUiStream, ${reactTypes} } from '@ligaxai/genui-react';
+import '@ligaxai/genui-react/styles.css';
+${wrap ? `\nimport { appCatalog } from '${input.catalogImport}';\n${wrappedImports(wrapped)}\n${componentMap(wrapped)}` : ''}
+export function GenUiChat() {
+  const [source, setSource] = React.useState<TextSource>(null);
+  const [draft, setDraft] = React.useState('');
+  const [failure, setFailure] = React.useState<string | null>(null);
+${refs}  const { text, done, error } = useGenUiStream(source);
+  const busy = !!source && !done;
+
+  const send = async (${sendSignature}) => {
+    setFailure(null);
+    const response = await fetch('/api/genui', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message${extraBody} }),
+    });
+    if (!response.ok || !response.body) {
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      setFailure(body?.error ?? \`The server answered \${response.status}.\`);
+      return;
+    }
+${afterOk}    setSource(${reader});
+  };
+
+  return (
+    <GenUiProvider
+      scope="genui-chat"${wrap ? '\n      catalog={appCatalog}\n      components={COMPONENTS}' : ''}
+      busy={busy}
+      // A button in a view that asks a follow-up sends it as the next question, with the view's
+      // values (\`ask\`), which the server checks and writes for the agent.
+      onAsk={${onAsk}}
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim() && !busy) void send(draft.trim());
+        }}
+      >
+        <input aria-label="Message" value={draft} onChange={(event) => setDraft(event.target.value)} />
+        <button type="submit" disabled={busy}>
+          Ask
+        </button>
+      </form>
+      <GenUiMessage text={text} streaming={busy} />
+      {failure || error ? <p role="alert">{failure ?? error?.message}</p> : null}
+    </GenUiProvider>
+  );
+}
+`;
+}
+
+export function catalogFile(drafts: DraftComponent[]): string {
+  const entries = drafts.map((draft) => {
+    const props = draft.props.map((p) => {
+      const zod = p.optional ? `${p.zod}.optional()` : p.zod;
+      const todo = p.todo
+        ? ` // TODO: was \`${p.todo.replace(/\*\//g, '* /')}\`; write its schema by hand`
+        : '';
+      return `      ${p.name}: ${zod},${todo}`;
+    });
+    const notes = [
+      ...(draft.extendsOther
+        ? [
+            `    // TODO: ${draft.name}Props extends ${draft.extendsOther}; those props are not included.`,
+          ]
+        : []),
+      ...draft.skipped.map(
+        (s) => `    // Skipped (not something a model can write): ${s.replace(/\*\//g, '* /')}`,
+      ),
+    ];
+    return `  ${draft.name}: {
+    // TODO: say what it shows and when to use it, in a sentence or two the model reads.
+    description: 'TODO: describe ${draft.name}.',
+${notes.length ? notes.join('\n') + '\n' : ''}    props: z.object({
+${props.join('\n')}
+    }),
+  },`;
+  });
+  return `/**
+ * DRAFT — review before use. Generated by \`genui init\` from your components' props.
+ *
+ * Your own components, so an answer can draw them: each description teaches the model when to use the
+ * component, and each schema checks what the model wrote before your component draws it. Check every
+ * schema (tighten strings with .max(), numbers with .min()/.max()), write the descriptions, fill the
+ * TODOs, and set a catalogue id on a domain you own.
+ */
+import { LIGAX_CATALOG, defineCatalog } from '@ligaxai/genui';
+import { z } from 'zod';
+
+// TODO: a domain you own, e.g. 'acme.com:app/v1'.
+export const APP_CATALOG_ID = 'example.com:app/v1';
+
+const components = {
+${entries.join('\n')}
+};
+
+/** Only your components: what a LigaX run is sent as its inline catalogue. */
+export const appComponents = defineCatalog({ id: APP_CATALOG_ID, components });
+
+/** Your components on top of LigaX's: what the page checks and draws a view against. */
+export const appCatalog = defineCatalog({ id: APP_CATALOG_ID, extends: LIGAX_CATALOG, components });
+`;
+}

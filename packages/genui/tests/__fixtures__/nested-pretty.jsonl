@@ -1,0 +1,16 @@
+{"v":1,"id":"ads-calc","title":"Paid ads calculator","state":{"budget":20000,"cpc":1.2,"conv":3}}
+{"derive":{"clicks":"budget/cpc","orders":"clicks*conv/100","fee":45}}
+{"t":"root","c":[
+  {"t":"heading","text":"Campaign","level":2},
+  {"t":"grid","cols":2,"c":[
+    {"t":"card","title":"Inputs","c":[
+      {"t":"slider","bind":"budget","label":"Ad budget","min":1000,"max":100000,"step":500,"fmt":"usd"}
+    ]},
+    {"t":"card","title":"Results","c":[
+      {"t":"stats","items":[
+        {"label":"Clicks","value":"clicks","fmt":"int"},
+        {"label":"Orders","value":"=orders","fmt":"int"}
+      ]}
+    ]}
+  ]}
+]}

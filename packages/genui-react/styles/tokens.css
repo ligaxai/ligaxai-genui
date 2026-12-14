@@ -1,0 +1,320 @@
+/* Copied from ligax-enterprise src/styles/tokens.css with every token renamed `--lgx-*` (see index.css).
+   Change it there first, then copy, so the platform and the package keep one look. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Volt — design tokens, light mode (`:root`).
+   Spec of record: docs/design/VOLT-DESIGN-SPEC.md §1 (colour), §3 (radius),
+   §4 (spacing/containers), §6 (motion). The dark layer lives in theme-dark.css
+   and redefines the SEMANTIC layer only — primitives are the same in both.
+
+   Two layers, on purpose:
+     primitives  --lgx-blue-9, --lgx-lime-11, --lgx-n-surface-2 …   (never used by a component)
+     semantic    --lgx-primary, --lgx-card, --lgx-border …           (what components consume)
+
+   Every semantic name that existed under Aurora is still defined here so that
+   pages the revamp has not reached keep rendering; they simply recolour.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root,
+.light {
+  color-scheme: light;
+
+  /* ─── Primitives: blue (hue 264), Radix step semantics ────────────────────
+     1–2 backgrounds · 3–5 component bg / hover / active · 6–8 borders ·
+     9–10 solid · 11–12 text. Light and dark are separate scales (theme-dark.css). */
+  --lgx-blue-1: #fdfdfe;
+  --lgx-blue-2: #f6f8fe;
+  --lgx-blue-3: #e9f0ff;
+  --lgx-blue-4: #dae7fe;
+  --lgx-blue-5: #c9dbfe;
+  --lgx-blue-6: #b1cbff;
+  --lgx-blue-7: #8fb3fe;
+  --lgx-blue-8: #6897fe;
+  --lgx-blue-9: #316bfe; /* THE brand blue — white label 4.50:1 (AA, barely); never text on light */
+  --lgx-blue-10: #235beb; /* solid hover — white label 5.57:1 */
+  --lgx-blue-11: #1c4cc8; /* text on light, ≥6.3:1 on steps 1–3 */
+  --lgx-blue-12: #102864;
+
+  /* ─── Primitives: lime (hue 125) ─────────────────────────────────────────
+     Lime is a SURFACE colour on light: step 9 measures 1.18:1 against white, so
+     no label but ink may sit on it and it is never used as text or an icon-only
+     signal here. Its AA text step (11) is olive — that is the physics, not a
+     choice. On dark, step 11 is genuinely neon and AA-safe. */
+  --lgx-lime-1: #fcfefa;
+  --lgx-lime-2: #f7fdee;
+  --lgx-lime-3: #eafbcf;
+  --lgx-lime-4: #dcf8ad;
+  --lgx-lime-5: #ccf287;
+  --lgx-lime-6: #b9e365;
+  --lgx-lime-7: #a2cd42;
+  --lgx-lime-8: #89b31d;
+  --lgx-lime-9: #c7ff3b; /* ink label only (17.8:1) */
+  --lgx-lime-10: #bbf132;
+  --lgx-lime-11: #536f00;
+  --lgx-lime-12: #2c3c00;
+
+  /* ─── Primitives: neutral ladder (hue 262, low chroma) ───────────────────── */
+  --lgx-n-canvas: #f8fafd;
+  --lgx-n-canvas-2: #eef3fa;
+  --lgx-n-surface-1: #ffffff;
+  --lgx-n-surface-2: #f2f5fb;
+  --lgx-n-surface-3: #e8edf6;
+  --lgx-n-border: #e2e8f3;
+  --lgx-n-border-strong: #c9d3e6;
+  --lgx-n-text: #0b1220;
+  --lgx-n-text-muted: #5b6780;
+  --lgx-n-text-faint: #8a96ae;
+  --lgx-n-ink: #0a0a0c; /* the dark canvas, needed in light mode for scrims and grid lines */
+
+  /* ─── Semantic: canvas & ink ─────────────────────────────────────────────── */
+  --lgx-canvas: var(--lgx-n-canvas);
+  --lgx-canvas-2: var(--lgx-n-canvas-2);
+  --lgx-app-surface: var(--lgx-n-surface-1);
+  --lgx-background: var(--lgx-n-surface-1);
+  --lgx-foreground: var(--lgx-n-text);
+  --lgx-card: var(--lgx-n-surface-1);
+  --lgx-card-foreground: var(--lgx-n-text);
+  --lgx-popover: var(--lgx-n-surface-1);
+  --lgx-popover-foreground: var(--lgx-n-text);
+  --lgx-surface-1: var(--lgx-n-surface-1);
+  --lgx-surface-2: var(--lgx-n-surface-2);
+  --lgx-surface-3: var(--lgx-n-surface-3);
+
+  /* ─── Semantic: primary (blue) ───────────────────────────────────────────── */
+  --lgx-primary: var(--lgx-blue-9);
+  --lgx-primary-foreground: #ffffff;
+  --lgx-primary-hover: var(--lgx-blue-10);
+  --lgx-link: var(--lgx-blue-11);
+
+  /* ─── Semantic: lime accent. Named `lime`, not `accent`, because shadcn's
+     `--lgx-accent` is the hover SURFACE that hundreds of `hover:bg-accent` already
+     read; repurposing it would paint every hover neon. ──────────────────────── */
+  --lgx-lime: var(--lgx-lime-9);
+  --lgx-lime-foreground: var(--lgx-n-text);
+  --lgx-lime-hover: var(--lgx-lime-10);
+  --lgx-lime-text: var(--lgx-lime-11);
+  --lgx-live: var(--lgx-lime-11); /* streaming / online / "happening now" */
+
+  /* ─── Semantic: quiet surfaces ───────────────────────────────────────────── */
+  --lgx-secondary: var(--lgx-n-surface-2);
+  --lgx-secondary-foreground: var(--lgx-n-text);
+  --lgx-muted: var(--lgx-n-surface-2);
+  --lgx-muted-foreground: var(--lgx-n-text-muted);
+  --lgx-accent: var(--lgx-blue-3); /* hover / highlighted row — a blue tint, not grey */
+  --lgx-accent-foreground: var(--lgx-blue-12);
+  --lgx-border: var(--lgx-n-border);
+  --lgx-input: var(--lgx-n-border-strong);
+  --lgx-ring: var(--lgx-blue-9); /* 2px outline + 2px offset; 4.5:1 on white */
+  --lgx-selection: var(--lgx-blue-4);
+
+  /* ─── Semantic: status. Each pairs with icon + label; colour is never alone.
+     `success` is a true green (hue 150), deliberately distinct from lime so a
+     "healthy" badge never competes with the accent. ───────────────────────── */
+  /* Fills carry a white or ink label at ≥4.5:1; the `-strong` steps are the AA text colours on
+     the soft tints (axe-verified in the gallery, light mode). */
+  --lgx-destructive: #dc2626;
+  --lgx-destructive-foreground: #ffffff;
+  --lgx-destructive-strong: #b91c1c;
+  --lgx-success: #22c55e;
+  --lgx-success-foreground: #052e16;
+  --lgx-success-strong: #166534;
+  --lgx-warning: #f59e0b;
+  --lgx-warning-foreground: #2a1a00;
+  --lgx-warning-strong: #92400e;
+  --lgx-info: #0ea5e9;
+  --lgx-info-foreground: #082f49;
+  --lgx-info-strong: #0369a1;
+
+  /* ─── Semantic: charts (categorical). Mirrored as constants in
+     src/lib/design/chart-palette.ts; chart-palette.test.ts keeps them in sync.
+     Series 1 is the primary hue. No lime on light — it fails 3:1 as a mark. ── */
+  --lgx-chart-1: #316bfe;
+  --lgx-chart-2: #0d9488;
+  --lgx-chart-3: #7c3aed;
+  --lgx-chart-4: #d97706;
+  --lgx-chart-5: #db2777;
+  --lgx-chart-6: #0891b2;
+
+  /* ─── v4 metric spectrum (docs/design/v4/05 §1). One permanent hue per metric,
+     carried through its tile, icon, chart series and legend. `-fill` is for
+     marks, bars, rings and glows (≥3:1 on white as a graphic); `-text` is the
+     AA step for a label or number in that colour. Category is never sentiment:
+     a rising spend is drawn in spend's amber, and whether that is good or bad
+     is the `--sentiment-*` pair's job. ───────────────────────────────────── */
+  --lgx-metric-activity: #316bfe;
+  --lgx-metric-activity-text: #1c4cc8;
+  --lgx-metric-spend: #f59e0b;
+  --lgx-metric-spend-text: #8a4b00;
+  --lgx-metric-speed: #06b6d4;
+  --lgx-metric-speed-text: #006478;
+  --lgx-metric-people: #8b5cf6;
+  --lgx-metric-people-text: #6533b8;
+  --lgx-metric-capacity: #ec4899;
+  --lgx-metric-capacity-text: #a51d63;
+  --lgx-metric-connections: #10b981;
+  --lgx-metric-connections-text: #06694a;
+  --lgx-metric-quality: #f97316;
+  --lgx-metric-quality-text: #9a3b06;
+  --lgx-metric-coverage: #84cc16;
+  --lgx-metric-coverage-text: #4c6600;
+  /* v4 identity tiles (ColorTile): saturated jewel tones, identical in both themes, every one
+     ≥3:1 with a WHITE glyph so all tiles share one icon colour (owner, 2026-10-19). */
+  --lgx-tile-activity: #2563eb;
+  --lgx-tile-people: #7c3aed;
+  --lgx-tile-speed: #0891b2;
+  --lgx-tile-connections: #059669;
+  --lgx-tile-quality: #ea580c;
+  --lgx-tile-capacity: #db2777;
+  --lgx-tile-spend: #d97706;
+  --lgx-tile-coverage: #4d9c0b;
+  --lgx-sentiment-good: var(--lgx-success-strong);
+  --lgx-sentiment-good-bg: color-mix(in oklab, var(--lgx-success) 14%, transparent);
+  --lgx-sentiment-bad: var(--lgx-destructive-strong);
+  --lgx-sentiment-bad-bg: color-mix(in oklab, var(--lgx-destructive) 12%, transparent);
+
+  /* ─── v4 canvas texture. Matte surfaces carry a faint film grain so large
+     fills read as a material rather than a flat colour; the app canvas carries
+     soft colour fields that the glass sidebar lenses. `--lgx-app-bg-image` is the
+     slot for an owner-supplied backdrop (public/images/backgrounds/); `none`
+     means the generated fields alone. ─────────────────────────────────────── */
+  --lgx-grain-opacity: 0.035;
+  --lgx-aurora-strength: 1;
+  --lgx-app-bg-image: none;
+  /* Expressive field hues (glass lenses these — not for text). Chart-aligned for harmony. */
+  --lgx-aurora-blue: var(--lgx-primary);
+  --lgx-aurora-lime: var(--lgx-lime);
+  --lgx-aurora-cyan: var(--lgx-chart-6);
+  --lgx-aurora-violet: var(--lgx-chart-3);
+  --lgx-aurora-magenta: var(--lgx-chart-5);
+  --lgx-aurora-amber: var(--lgx-chart-4);
+  --lgx-aurora-blob-blur: 68px;
+  --lgx-aurora-mesh-opacity: 0.82;
+  --lgx-aurora-blob-alpha-lg: 0.42;
+  --lgx-aurora-blob-alpha-md: 0.36;
+  --lgx-aurora-blob-alpha-sm: 0.28;
+
+  /* ─── Semantic: sidebar ──────────────────────────────────────────────────── */
+  --lgx-sidebar: var(--lgx-n-canvas);
+  --lgx-sidebar-foreground: var(--lgx-n-text);
+  --lgx-sidebar-primary: var(--lgx-blue-9);
+  --lgx-sidebar-primary-foreground: #ffffff;
+  --lgx-sidebar-accent: var(--lgx-blue-3);
+  --lgx-sidebar-accent-foreground: var(--lgx-blue-12);
+  --lgx-sidebar-border: var(--lgx-n-border);
+  --lgx-sidebar-ring: var(--lgx-blue-9);
+
+  /* ─── Aliases kept from Aurora (`--brand-*` was green; it now walks the blue
+     scale so untouched pages recolour instead of breaking). Retired after M7. */
+  --lgx-brand-50: var(--lgx-blue-2);
+  --lgx-brand-100: var(--lgx-blue-3);
+  --lgx-brand-200: var(--lgx-blue-5);
+  --lgx-brand-300: var(--lgx-blue-7);
+  --lgx-brand-400: var(--lgx-blue-8);
+  --lgx-brand-500: var(--lgx-blue-9);
+  --lgx-brand-600: var(--lgx-blue-10);
+  --lgx-brand-700: var(--lgx-blue-11);
+  --lgx-brand-800: #163c9e;
+  --lgx-brand-900: var(--lgx-blue-12);
+  --lgx-brand-950: #0a1a44;
+  --lgx-brand: var(--lgx-blue-9);
+  --lgx-brand-strong: var(--lgx-blue-11);
+  --lgx-brand-glow: rgba(49, 107, 254, 0.28);
+
+  /* Chat shimmer (ThinkingPanel, WorkflowProgressPanel) */
+  --lgx-chat-shimmer-base: var(--lgx-n-text-muted);
+  --lgx-chat-shimmer-accent: var(--lgx-blue-9);
+
+  /* ─── Radius (spec §3.1). `--lgx-radius` is shadcn's base; the rest are the scale. */
+  --lgx-radius: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-btn: 12px;
+  --radius-composer: 20px;
+  --lgx-r-xs: 6px;
+  --lgx-r-sm: 8px;
+  --lgx-r-md: 12px;
+  --lgx-r-lg: 16px;
+  --lgx-r-xl: 20px;
+  --lgx-r-2xl: 28px;
+  --lgx-r-3xl: 40px;
+  --lgx-r-full: 9999px;
+
+  /* ─── Elevation. Shadows are tinted with the ink hue (#102864 ≈ oklch .30 .05 264),
+     never pure black, so light-mode depth reads cool instead of dirty. ──────── */
+  --shadow-xs: 0 1px 2px rgba(16, 40, 100, 0.06);
+  --shadow-sm: 0 1px 3px rgba(16, 40, 100, 0.07), 0 1px 2px rgba(16, 40, 100, 0.04);
+  --lgx-shadow: var(--shadow-sm);
+  --shadow-md: 0 4px 12px rgba(16, 40, 100, 0.08), 0 2px 4px rgba(16, 40, 100, 0.04);
+  --shadow-lg: 0 12px 32px rgba(16, 40, 100, 0.12), 0 4px 8px rgba(16, 40, 100, 0.05);
+  --shadow-xl: 0 20px 44px rgba(16, 40, 100, 0.14), 0 8px 12px rgba(16, 40, 100, 0.06);
+  --shadow-2xl: 0 28px 60px rgba(16, 40, 100, 0.18);
+  --shadow-card: var(--shadow-xs);
+  --shadow-card-hover: var(--shadow-md);
+  --shadow-panel: 0 1px 2px rgba(16, 40, 100, 0.04), 0 8px 28px -6px rgba(16, 40, 100, 0.1);
+  --shadow-brand: 0 8px 30px rgba(49, 107, 254, 0.22);
+  --lgx-glow-primary: rgba(49, 107, 254, 0.25);
+  --lgx-glow-accent: rgba(199, 255, 59, 0.2);
+
+  /* ─── Glass, light canvas — recipe B (spec §2.2). Higher fill alpha, less blur
+     and a tinted border are what keep light glass from going muddy. ─────────── */
+  --lgx-glass-bg: oklch(0.99 0.004 250 / 0.72);
+  --lgx-glass-liquid-bg: oklch(0.99 0.01 264 / 0.58);
+  --lgx-glass-hover: oklch(0.99 0.004 250 / 0.84);
+  --lgx-glass-border: oklch(0.58 0.23 264 / 0.14);
+  --lgx-glass-border-strong: oklch(0.58 0.23 264 / 0.24);
+  --lgx-glass-highlight: oklch(1 0 0 / 0.9);
+  --lgx-glass-edge: oklch(0.3 0.05 264 / 0.06);
+  --lgx-glass-shadow:
+    0 1px 2px oklch(0.3 0.05 264 / 0.06), 0 8px 32px -8px oklch(0.3 0.05 264 / 0.14);
+  --lgx-glass-saturate: 140%;
+  --lgx-glass-brightness: 1.02;
+  --lgx-glass-blur: 24px; /* scaled down by width in glass.css */
+  --lgx-glass-tint: 1; /* 0 = ultra clear … 1 = fully tinted; user-adjustable later */
+
+  /* ─── Motion (spec §6.1). Aurora names kept as aliases. ──────────────────── */
+  --lgx-dur-instant: 100ms;
+  --lgx-dur-fast: 160ms;
+  --lgx-dur-base: 220ms;
+  --lgx-dur-emphasis: 300ms;
+  --lgx-dur-slow: 480ms;
+  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-swift: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet: fast out, long settle */
+  --lgx-motion-fast: var(--lgx-dur-fast);
+  --lgx-motion-base: var(--lgx-dur-base);
+  --lgx-motion-emphasis: var(--lgx-dur-emphasis);
+  --lgx-motion-slow: var(--lgx-dur-slow);
+  --ease-out-soft: var(--ease-out);
+  --ease-emphasis: var(--ease-out-expo);
+
+  /* ─── Layout (spec §4) ───────────────────────────────────────────────────── */
+  --container-prose: 45rem; /* 720 */
+  --container-content: 75rem; /* 1200 */
+  --container-marketing: 80rem; /* 1280 */
+  --container-wide: 90rem; /* 1440 */
+  --lgx-gutter: 1rem; /* 16 phone; widened by width in base.css */
+  --lgx-scaling: 1; /* density: 0.9 under [data-density='compact'] */
+
+  /* Grid backgrounds */
+  --lgx-grid-size: 85.25px;
+  --lgx-grid-size-auth: 64px;
+  --color-black: var(--lgx-n-ink);
+  --color-white: #ffffff;
+
+  /* Form field focus halo */
+  --lgx-field-focus-ring: color-mix(in oklab, var(--lgx-ring) 28%, transparent);
+
+  /* RefetchBar accent tokens (map to chart / brand palette) */
+  --lgx-accent-service: var(--lgx-primary);
+  --lgx-accent-billing: var(--lgx-chart-4);
+  --lgx-accent-usage: var(--lgx-chart-6);
+  --lgx-accent-ticket: var(--lgx-chart-3);
+  --lgx-accent-user: var(--lgx-chart-2);
+  --lgx-accent-doc: var(--lgx-chart-6);
+  --lgx-accent-activity: var(--lgx-chart-1);
+}
+
+/* Density: one root variable, never a second component set (spec §4.6). */
+[data-density='compact'] {
+  --lgx-scaling: 0.9;
+}

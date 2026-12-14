@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: node ${{ matrix.node }} · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux on both supported Node majors; Windows once, because the init CLI writes files.
+        include:
+          - { os: ubuntu-latest, node: 22 }
+          - { os: ubuntu-latest, node: 24 }
+          - { os: windows-latest, node: 24 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # build + typecheck (every workspace, examples included) + prettier + vitest + publint
+      - run: pnpm check
+      - name: Audit production dependencies
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: pnpm audit --prod --audit-level high
+
+  pack:
+    # Proves the release still packs (scripts/publish-packages.mjs) on every PR, not only after a
+    # merge, when a broken release would first show on npm.
+    name: release pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/publish-packages.mjs pack release-tarballs
+      - name: Every packed package is public, Apache-2.0 and carries the licence
+        run: node scripts/check-pack.mjs release-tarballs
+      - name: Source package.json files are untouched
+        run: git diff --exit-code -- packages
+
+  workflows:
+    # The release workflow holds publish rights; any change to a workflow is audited before merge.
+    name: workflow security (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - run: uvx zizmor@1.16.0 --offline --min-severity medium .github/workflows
+
+  # One check name for the rulesets. A pull request that renames a matrix job still fails this
+  # gate, and the rulesets do not have to list every matrix cell.
+  ci-gate:
+    name: ci-gate
+    needs: [check, pack, workflows]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every required job succeeded
+        env:
+          CHECK_RESULT: ${{ needs.check.result }}
+          PACK_RESULT: ${{ needs.pack.result }}
+          WORKFLOWS_RESULT: ${{ needs.workflows.result }}
+        run: |
+          set -eu
+          fail=0
+          for name in CHECK PACK WORKFLOWS; do
+            value="$(printenv "${name}_RESULT")"
+            if [ "$value" != "success" ]; then
+              echo "::error::${name} finished as ${value}"
+              fail=1
+            fi
+          done
+          exit "$fail"

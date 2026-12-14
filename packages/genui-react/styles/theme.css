@@ -1,0 +1,284 @@
+/* Copied from ligax-enterprise src/styles/theme.css with every token renamed `--lgx-*` (see index.css).
+   Change it there first, then copy, so the platform and the package keep one look. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Volt — Tailwind v4 theme registration.
+
+   `@theme inline` maps CSS variables to utility names (`bg-primary`, `text-h1`,
+   `rounded-lg`, `shadow-md`, `@xs:` …). Everything resolves to a var, so
+   flipping `.dark` on <html> is a paint-only change — no re-render.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@theme inline {
+  /* ─── Breakpoints: Tailwind defaults plus one for large phones (spec §7.1) ── */
+  --breakpoint-xs: 30rem;
+
+  /* ─── Semantic colours ───────────────────────────────────────────────────── */
+  --color-background: var(--lgx-background);
+  --color-foreground: var(--lgx-foreground);
+  --color-canvas: var(--lgx-canvas);
+  --color-canvas-2: var(--lgx-canvas-2);
+  --color-surface-1: var(--lgx-surface-1);
+  --color-surface-2: var(--lgx-surface-2);
+  --color-surface-3: var(--lgx-surface-3);
+  --color-primary: var(--lgx-primary);
+  --color-primary-foreground: var(--lgx-primary-foreground);
+  --color-primary-hover: var(--lgx-primary-hover);
+  --color-lime: var(--lgx-lime);
+  --color-lime-foreground: var(--lgx-lime-foreground);
+  --color-lime-hover: var(--lgx-lime-hover);
+  --color-lime-text: var(--lgx-lime-text);
+  --color-live: var(--lgx-live);
+  --color-secondary: var(--lgx-secondary);
+  --color-secondary-foreground: var(--lgx-secondary-foreground);
+  --color-muted: var(--lgx-muted);
+  --color-muted-foreground: var(--lgx-muted-foreground);
+  --color-accent: var(--lgx-accent);
+  --color-accent-foreground: var(--lgx-accent-foreground);
+  --color-card: var(--lgx-card);
+  --color-card-foreground: var(--lgx-card-foreground);
+  --color-popover: var(--lgx-popover);
+  --color-popover-foreground: var(--lgx-popover-foreground);
+  --color-border: var(--lgx-border);
+  --color-input: var(--lgx-input);
+  --color-ring: var(--lgx-ring);
+  --color-selection: var(--lgx-selection);
+  --color-destructive: var(--lgx-destructive);
+  --color-destructive-foreground: var(--lgx-destructive-foreground);
+  --color-destructive-strong: var(--lgx-destructive-strong);
+  --color-success: var(--lgx-success);
+  --color-success-foreground: var(--lgx-success-foreground);
+  --color-success-strong: var(--lgx-success-strong);
+  --color-warning: var(--lgx-warning);
+  --color-warning-foreground: var(--lgx-warning-foreground);
+  --color-warning-strong: var(--lgx-warning-strong);
+  --color-info: var(--lgx-info);
+  --color-info-foreground: var(--lgx-info-foreground);
+  --color-info-strong: var(--lgx-info-strong);
+  --color-link: var(--lgx-link);
+
+  /* ─── Primitive scales, exposed for the rare case a component needs a step
+     directly (`bg-blue-3`, `text-lime-11`). Semantic names are preferred. ──── */
+  --color-blue-1: var(--lgx-blue-1);
+  --color-blue-2: var(--lgx-blue-2);
+  --color-blue-3: var(--lgx-blue-3);
+  --color-blue-4: var(--lgx-blue-4);
+  --color-blue-5: var(--lgx-blue-5);
+  --color-blue-6: var(--lgx-blue-6);
+  --color-blue-7: var(--lgx-blue-7);
+  --color-blue-8: var(--lgx-blue-8);
+  --color-blue-9: var(--lgx-blue-9);
+  --color-blue-10: var(--lgx-blue-10);
+  --color-blue-11: var(--lgx-blue-11);
+  --color-blue-12: var(--lgx-blue-12);
+  --color-lime-1: var(--lgx-lime-1);
+  --color-lime-2: var(--lgx-lime-2);
+  --color-lime-3: var(--lgx-lime-3);
+  --color-lime-4: var(--lgx-lime-4);
+  --color-lime-5: var(--lgx-lime-5);
+  --color-lime-6: var(--lgx-lime-6);
+  --color-lime-7: var(--lgx-lime-7);
+  --color-lime-8: var(--lgx-lime-8);
+  --color-lime-9: var(--lgx-lime-9);
+  --color-lime-10: var(--lgx-lime-10);
+  --color-lime-11: var(--lgx-lime-11);
+  --color-lime-12: var(--lgx-lime-12);
+
+  /* Aurora aliases (green ramp names → blue scale) */
+  --color-brand: var(--lgx-brand);
+  --color-brand-strong: var(--lgx-brand-strong);
+  --color-brand-50: var(--lgx-brand-50);
+  --color-brand-100: var(--lgx-brand-100);
+  --color-brand-200: var(--lgx-brand-200);
+  --color-brand-300: var(--lgx-brand-300);
+  --color-brand-400: var(--lgx-brand-400);
+  --color-brand-500: var(--lgx-brand-500);
+  --color-brand-600: var(--lgx-brand-600);
+  --color-brand-700: var(--lgx-brand-700);
+  --color-brand-800: var(--lgx-brand-800);
+  --color-brand-900: var(--lgx-brand-900);
+  --color-brand-950: var(--lgx-brand-950);
+
+  /* Charts */
+  --color-chart-1: var(--lgx-chart-1);
+  --color-chart-2: var(--lgx-chart-2);
+  --color-chart-3: var(--lgx-chart-3);
+  --color-chart-4: var(--lgx-chart-4);
+  --color-chart-5: var(--lgx-chart-5);
+  --color-chart-6: var(--lgx-chart-6);
+
+  /* v4 metric spectrum + sentiment (tokens.css). */
+  --color-metric-activity: var(--lgx-metric-activity);
+  --color-metric-activity-text: var(--lgx-metric-activity-text);
+  --color-metric-spend: var(--lgx-metric-spend);
+  --color-metric-spend-text: var(--lgx-metric-spend-text);
+  --color-metric-speed: var(--lgx-metric-speed);
+  --color-metric-speed-text: var(--lgx-metric-speed-text);
+  --color-metric-people: var(--lgx-metric-people);
+  --color-metric-people-text: var(--lgx-metric-people-text);
+  --color-metric-capacity: var(--lgx-metric-capacity);
+  --color-metric-capacity-text: var(--lgx-metric-capacity-text);
+  --color-metric-connections: var(--lgx-metric-connections);
+  --color-metric-connections-text: var(--lgx-metric-connections-text);
+  --color-metric-quality: var(--lgx-metric-quality);
+  --color-metric-quality-text: var(--lgx-metric-quality-text);
+  --color-metric-coverage: var(--lgx-metric-coverage);
+  --color-metric-coverage-text: var(--lgx-metric-coverage-text);
+  --color-sentiment-good: var(--lgx-sentiment-good);
+  --color-sentiment-good-bg: var(--lgx-sentiment-good-bg);
+  --color-sentiment-bad: var(--lgx-sentiment-bad);
+  --color-sentiment-bad-bg: var(--lgx-sentiment-bad-bg);
+
+  /* Sidebar */
+  --color-sidebar: var(--lgx-sidebar);
+  --color-sidebar-foreground: var(--lgx-sidebar-foreground);
+  --color-sidebar-primary: var(--lgx-sidebar-primary);
+  --color-sidebar-primary-foreground: var(--lgx-sidebar-primary-foreground);
+  --color-sidebar-accent: var(--lgx-sidebar-accent);
+  --color-sidebar-accent-foreground: var(--lgx-sidebar-accent-foreground);
+  --color-sidebar-border: var(--lgx-sidebar-border);
+  --color-sidebar-ring: var(--lgx-sidebar-ring);
+
+  /* Glass */
+  --color-glass: var(--lgx-glass-bg);
+  --color-glass-border: var(--lgx-glass-border);
+  --color-glass-hover: var(--lgx-glass-hover);
+  --color-glass-border-strong: var(--lgx-glass-border-strong);
+
+  /* RefetchBar accents */
+  --color-accent-service: var(--lgx-accent-service);
+  --color-accent-billing: var(--lgx-accent-billing);
+  --color-accent-usage: var(--lgx-accent-usage);
+  --color-accent-ticket: var(--lgx-accent-ticket);
+  --color-accent-user: var(--lgx-accent-user);
+  --color-accent-doc: var(--lgx-accent-doc);
+  --color-accent-activity: var(--lgx-accent-activity);
+
+  /* ─── Type scale (spec §5). Fluid at display sizes, fixed in the app. Each
+     step carries size, line-height, weight and — new — tracking, because Geist
+     wants tighter letters as it grows. `text-h1` etc. keep their Aurora names. */
+  --text-display-xl: clamp(3rem, 2rem + 3.5vw, 4.5rem); /* 48 → 72 */
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: -0.045em;
+  --text-display-xl--font-weight: 600;
+
+  --text-display-l: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem); /* 36 → 56 */
+  --text-display-l--line-height: 1.05;
+  --text-display-l--letter-spacing: -0.04em;
+  --text-display-l--font-weight: 600;
+
+  --text-h1: 2rem; /* 32 — app page titles */
+  --text-h1--line-height: 2.5rem;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 600;
+
+  --text-h2: 1.5rem; /* 24 */
+  --text-h2--line-height: 2rem;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h2--font-weight: 600;
+
+  --text-h3: 1.25rem; /* 20 */
+  --text-h3--line-height: 1.75rem;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h3--font-weight: 600;
+
+  --text-h4: 1rem; /* 16 */
+  --text-h4--line-height: 1.5rem;
+  --text-h4--letter-spacing: -0.01em;
+  --text-h4--font-weight: 600;
+
+  --text-lead: 1.125rem; /* 18 — ledes under a heading */
+  --text-lead--line-height: 1.75rem;
+  --text-lead--letter-spacing: -0.01em;
+  --text-lead--font-weight: 400;
+
+  --text-body-l: 1rem; /* 16 — long-form and chat messages */
+  --text-body-l--line-height: 1.6rem;
+  --text-body-l--font-weight: 400;
+
+  --text-body: 0.875rem; /* 14 — the default for UI text */
+  --text-body--line-height: 1.375rem;
+  --text-body--font-weight: 400;
+
+  --text-body-sm: 0.8125rem; /* 13 — secondary text and table cells */
+  --text-body-sm--line-height: 1.25rem;
+  --text-body-sm--font-weight: 400;
+
+  --text-caption: 0.75rem; /* 12 — labels, badges, metadata */
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.01em;
+  --text-caption--font-weight: 500;
+
+  --text-tiny: 0.6875rem; /* 11 — table overlines */
+  --text-tiny--line-height: 0.875rem;
+  --text-tiny--letter-spacing: 0.02em;
+  --text-tiny--font-weight: 500;
+
+  --text-mono: 0.8125rem; /* 13 — code, identifiers, logs */
+  --text-mono--line-height: 1.25rem;
+  --text-mono--font-weight: 500;
+
+  /* ─── Families. The `--font-geist-*` variables are set on <html> by
+     `next/font/local` in src/app/layout.tsx; the system stack stays behind them. */
+  --font-sans:
+    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
+  --font-heading: var(--font-sans);
+
+  /* ─── Radius (spec §3.1): rounded-xs … rounded-3xl, rounded-full ─────────── */
+  --radius-xs: var(--lgx-r-xs);
+  --radius-sm: var(--lgx-r-sm);
+  --radius-md: var(--lgx-r-md);
+  --radius-lg: var(--lgx-r-lg);
+  --radius-xl: var(--lgx-r-xl);
+  --radius-2xl: var(--lgx-r-2xl);
+  --radius-3xl: var(--lgx-r-3xl);
+  --radius-full: var(--lgx-r-full);
+
+  /* ─── Shadows ────────────────────────────────────────────────────────────── */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --lgx-shadow: var(--lgx-shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+  --shadow-brand: var(--shadow-brand);
+
+  /* ─── Containers: max-w-prose/content/marketing/wide (spec §4.2) ─────────── */
+  --container-prose: var(--container-prose);
+  --container-content: var(--container-content);
+  --container-marketing: var(--container-marketing);
+  --container-wide: var(--container-wide);
+
+  /* ─── Motion ─────────────────────────────────────────────────────────────── */
+  --ease-out: var(--ease-out);
+  --ease-out-expo: var(--ease-out-expo);
+  --ease-in-out: var(--ease-in-out);
+  --ease-swift: var(--ease-swift);
+  --ease-drawer: var(--ease-drawer);
+
+  --animate-gradient: gradient 8s linear infinite;
+  --animate-aurora-drift: aurora-drift 42s ease-in-out infinite;
+  --animate-aurora-drift-alt: aurora-drift-alt 56s ease-in-out infinite;
+  --animate-aurora-orb-a: aurora-orb-a 38s ease-in-out infinite;
+  --animate-aurora-orb-b: aurora-orb-b 46s ease-in-out infinite;
+  --animate-aurora-orb-c: aurora-orb-c 52s ease-in-out infinite;
+  --animate-aurora-orb-d: aurora-orb-d 44s ease-in-out infinite;
+  --animate-aurora-orb-e: aurora-orb-e 32s ease-in-out infinite;
+  --animate-aurora-orb-f: aurora-orb-f 28s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+
+  @keyframes gradient {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+}

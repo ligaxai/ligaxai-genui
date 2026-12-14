@@ -1,0 +1,7 @@
+{"v":1,"id":"Broken View!","state":{"a":1,"bad key":2}}
+not json at all
+{"id":"root","t":"stack","c":["x","ghost"]}
+{"id":"x","t":"slider","bind":"a","label":"A"}
+{"id":"y","t":"hologram","text":"?"}
+{"id":"pw","t":"text","bind":"pw","label":"Enter your password"}
+{"id":"z","t":"stat","label":"Bad","value":"=a +"}

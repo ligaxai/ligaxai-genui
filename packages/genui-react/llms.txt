@@ -1,0 +1,32 @@
+# @ligaxai/genui-react
+
+> Interactive answers for AI apps: an agent's reply can contain views (tables, charts, calculators, steps,
+> the app's own components) that stream in with the text and recalculate as the person changes values.
+> Core: @ligaxai/genui (framework-free). Renderer: @ligaxai/genui-react (React 18+, ESM only). Follows
+> A2UI v1.0 (screen format) and AG-UI (agent ↔ app events).
+
+## Entry points
+
+- `@ligaxai/genui`: LIGAX_CATALOG, LIGAX_CATALOG_ID, defineCatalog, combineCatalogs, a2uiCatalog, sanitizeInlineCatalog, compileToA2ui, A2uiSurfaceProcessor
+- `@ligaxai/genui/server`: genuiInstructions({ catalogs }), createUiStream(textStream), toSseStream
+- `@ligaxai/genui/adapters`: fromLigaxRun, fromAgUi, fromModelStream, fromAiSdk, fromText, ligaxViewState, localViewState
+- `@ligaxai/genui-react`: GenUiProvider, GenUiMessage, GenUiSurface, useGenUiStream, GenUiComponentProps
+- `@ligaxai/genui-react/styles.css`: the LigaX components' styles (layered: wrap an unlayered `* { padding: 0; margin: 0 }` reset in `@layer base`)
+
+## Minimal use
+
+- Server route (keys stay here): LigaX `POST {LIGAX_BASE_URL}/api/public/v1/runs` with `ui: { mode: 'auto' }` and `mode: 'stream'`; or own model with `genuiInstructions()` in the system prompt and `createUiStream(fromModelStream(res))`.
+- Client: `const { text, done } = useGenUiStream(fromLigaxRun(response))`, then `<GenUiProvider><GenUiMessage text={text} streaming={!done} /></GenUiProvider>`.
+- Own components: `defineCatalog({ id, extends: LIGAX_CATALOG, components: { Name: { description, props: zodSchema, actions?: { name: 'meaning' } } } })`, then `<GenUiProvider catalog={c} components={{ Name }}>`; with LigaX send `ui.inline_catalog: a2uiCatalog(c)`.
+
+## Rules
+
+- Never a secret key in the browser (`lgx_sk_` is refused client-side); never `NEXT_PUBLIC_` for keys.
+- The server route answers only signed-in users (401), refuses cross-site POSTs, sends LigaX `end_user: { id }`, and turns a view's `ask` into model text with `parseAskEvent` + `askEventForModel` on the server.
+- Only catalogue components draw; props are validated first; only declared actions fire; no eval.
+- Plain Q&A needs none of this: a reply without a view renders as markdown.
+
+## Docs
+
+- AGENTS.md (this package): step-by-step integration guide for coding agents
+- docs/SPEC.md, docs/CATALOG.md, docs/THREAT-MODEL.md (source repository)

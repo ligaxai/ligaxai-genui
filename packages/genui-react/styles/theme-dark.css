@@ -1,0 +1,210 @@
+/* Copied from ligax-enterprise src/styles/theme-dark.css with every token renamed `--lgx-*` (see index.css).
+   Change it there first, then copy, so the platform and the package keep one look. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Volt — dark mode. Redefines the semantic layer over an ink canvas.
+
+   Dark scales are SELECTED, not inverted (spec §1.2): the blue steps below are a
+   different set of lightness/chroma pairs, chosen so step 11 text clears AA on
+   steps 1–3 and step 9 stays the same brand hue in both modes.
+
+   Ink is a blue-hued near-black (#060B16), never pure black: glass needs
+   something behind it to lens, and the elevation ladder needs room above it.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.dark {
+  color-scheme: dark;
+
+  /* ─── Primitives: blue, dark scale ───────────────────────────────────────── */
+  --lgx-blue-1: #090f1c;
+  --lgx-blue-2: #0d1528;
+  --lgx-blue-3: #101f43;
+  --lgx-blue-4: #10275c;
+  --lgx-blue-5: #142f72;
+  --lgx-blue-6: #1a3b8b;
+  --lgx-blue-7: #254dac;
+  --lgx-blue-8: #3061d8;
+  --lgx-blue-9: #316bfe;
+  --lgx-blue-10: #4980ff; /* white label only 3.61:1 here — hover uses step 8 instead */
+  --lgx-blue-11: #94b7fe; /* text, 9.5:1 on ink */
+  --lgx-blue-12: #e2ecff;
+
+  /* ─── Primitives: lime, dark scale ───────────────────────────────────────── */
+  --lgx-lime-1: #0b0f06;
+  --lgx-lime-2: #111607;
+  --lgx-lime-3: #1a2308;
+  --lgx-lime-4: #223009;
+  --lgx-lime-5: #2c3d0a;
+  --lgx-lime-6: #3a4d05;
+  --lgx-lime-7: #475f02;
+  --lgx-lime-8: #5f7e01;
+  --lgx-lime-9: #c7ff3b;
+  --lgx-lime-10: #d9ff95;
+  --lgx-lime-11: #baed3f; /* genuinely neon and AA-safe on ink (14:1) */
+  --lgx-lime-12: #e2feb4;
+
+  /* ─── Primitives: neutral ladder — v4 true-black matte (owner, 2026-10-19).
+     Neutral, not blue-ink: a near-black canvas lets the blue, the lime and the
+     metric spectrum carry all the colour. Four steps above the canvas give the
+     elevation ladder room; fine grain (glass.css) keeps the large fills from
+     reading as flat paint. Muted text is 5.7:1 on surface-1 (4.6:1 on surface-3), faint 4.7:1. */
+  --lgx-n-canvas: #060606;
+  --lgx-n-canvas-2: #0a0a0a;
+  --lgx-n-surface-1: #0c0c0c;
+  --lgx-n-surface-2: #0f0f0f;
+  --lgx-n-surface-3: #222226;
+  --lgx-n-border: #1c1c1b;
+  --lgx-n-border-strong: #3a3a41;
+  --lgx-n-text: #f3f2ee;
+  --lgx-n-text-muted: #8d8b84;
+  --lgx-n-text-faint: #7e7c75;
+  --lgx-n-ink: #060606;
+  /* Reference-board extra: the card's vertical fade. Dark only; light has no equivalent. */
+  --lgx-card-gradient: linear-gradient(180deg, #0f0f0f, #090909);
+
+  /* ─── Semantic ───────────────────────────────────────────────────────────── */
+  --lgx-canvas: var(--lgx-n-canvas);
+  --lgx-canvas-2: var(--lgx-n-canvas-2);
+  --lgx-app-surface: var(--lgx-n-surface-1);
+  --lgx-background: var(--lgx-n-surface-1);
+  --lgx-foreground: var(--lgx-n-text);
+  --lgx-card: var(--lgx-n-surface-2);
+  --lgx-card-foreground: var(--lgx-n-text);
+  --lgx-popover: var(--lgx-n-surface-2);
+  --lgx-popover-foreground: var(--lgx-n-text);
+  --lgx-surface-1: var(--lgx-n-surface-1);
+  --lgx-surface-2: var(--lgx-n-surface-2);
+  --lgx-surface-3: var(--lgx-n-surface-3);
+
+  --lgx-primary: var(--lgx-blue-9);
+  --lgx-primary-foreground: #ffffff;
+  --lgx-primary-hover: var(--lgx-blue-8); /* darker on hover keeps the white label at 5.9:1 */
+  --lgx-link: var(--lgx-blue-11);
+
+  --lgx-lime: var(--lgx-lime-9);
+  --lgx-lime-foreground: var(--lgx-n-ink);
+  --lgx-lime-hover: var(--lgx-lime-10);
+  --lgx-lime-text: var(--lgx-lime-11);
+  --lgx-live: var(--lgx-lime-11);
+
+  --lgx-aurora-blob-blur: 84px;
+  --lgx-aurora-mesh-opacity: 0.96;
+  --lgx-aurora-blob-alpha-lg: 0.58;
+  --lgx-aurora-blob-alpha-md: 0.48;
+  --lgx-aurora-blob-alpha-sm: 0.38;
+
+  --lgx-secondary: var(--lgx-n-surface-3);
+  --lgx-secondary-foreground: var(--lgx-n-text);
+  --lgx-muted: var(--lgx-n-surface-3);
+  --lgx-muted-foreground: var(--lgx-n-text-muted);
+  /* Buttons, tabs and hovers keep the previous blue-tinted accent (owner, 2026-11-14). */
+  --lgx-accent: var(--lgx-blue-3);
+  --lgx-accent-foreground: var(--lgx-blue-12);
+  --lgx-border: var(--lgx-n-border);
+  --lgx-input: var(--lgx-n-border-strong);
+  --lgx-ring: var(--lgx-blue-10);
+  --lgx-selection: var(--lgx-blue-5);
+
+  --lgx-destructive: #ff6b5b;
+  --lgx-destructive-foreground: #1a0405;
+  --lgx-destructive-strong: #ff9a8d;
+  --lgx-success: #5fe08a;
+  --lgx-success-foreground: #052e16;
+  --lgx-success-strong: #8cecaa;
+  --lgx-warning: #f1c96b;
+  --lgx-warning-foreground: #2a1a00;
+  --lgx-warning-strong: #f7dd9b;
+  --lgx-info: #38bdf8;
+  --lgx-info-foreground: #082f49;
+  --lgx-info-strong: #7dd3fc;
+
+  /* Charts, dark: brighter steps at equal lightness; lime joins as series 6. */
+  --lgx-chart-1: #4980ff;
+  --lgx-chart-2: #2dd4bf;
+  --lgx-chart-3: #a78bfa;
+  --lgx-chart-4: #fbbf24;
+  --lgx-chart-5: #f472b6;
+  --lgx-chart-6: #baed3f;
+
+  /* v4 metric spectrum, dark: brighter fills, light text steps (all ≥7:1 on surface-1). */
+  --lgx-metric-activity: #6b8bff;
+  --lgx-metric-activity-text: #a9bdff;
+  --lgx-metric-spend: #fbbf24;
+  --lgx-metric-spend-text: #ffd27a;
+  --lgx-metric-speed: #22d3ee;
+  --lgx-metric-speed-text: #7de8f7;
+  --lgx-metric-people: #a78bfa;
+  --lgx-metric-people-text: #cdbbff;
+  --lgx-metric-capacity: #f472b6;
+  --lgx-metric-capacity-text: #ffa8d2;
+  --lgx-metric-connections: #34d399;
+  --lgx-metric-connections-text: #7debc0;
+  --lgx-metric-quality: #fb923c;
+  --lgx-metric-quality-text: #ffb98a;
+  --lgx-metric-coverage: #a3e635;
+  --lgx-metric-coverage-text: #cff27a;
+  --lgx-sentiment-good: var(--lgx-success-strong);
+  --lgx-sentiment-good-bg: color-mix(in oklab, var(--lgx-success) 16%, transparent);
+  --lgx-sentiment-bad: var(--lgx-destructive-strong);
+  --lgx-sentiment-bad-bg: color-mix(in oklab, var(--lgx-destructive) 16%, transparent);
+  --lgx-grain-opacity: 0;
+
+  --lgx-sidebar: var(--lgx-n-surface-1);
+  --lgx-sidebar-foreground: var(--lgx-n-text);
+  --lgx-sidebar-primary: var(--lgx-blue-9);
+  --lgx-sidebar-primary-foreground: #ffffff;
+  /* The sidebars keep the blue selection (owner, 2026-11-14); every other hover is the neutral track. */
+  --lgx-sidebar-accent: var(--lgx-blue-3);
+  --lgx-sidebar-accent-foreground: var(--lgx-blue-12);
+  --lgx-sidebar-border: var(--lgx-n-border);
+  --lgx-sidebar-ring: var(--lgx-blue-10);
+
+  --lgx-brand-50: var(--lgx-blue-2);
+  --lgx-brand-100: var(--lgx-blue-3);
+  --lgx-brand-200: var(--lgx-blue-5);
+  --lgx-brand-300: var(--lgx-blue-7);
+  --lgx-brand-400: var(--lgx-blue-8);
+  --lgx-brand-500: var(--lgx-blue-9);
+  --lgx-brand-600: var(--lgx-blue-10);
+  --lgx-brand-700: var(--lgx-blue-11);
+  --lgx-brand-800: #b8cfff;
+  --lgx-brand-900: var(--lgx-blue-12);
+  --lgx-brand-950: #f0f5ff;
+  --lgx-brand: var(--lgx-blue-10);
+  --lgx-brand-strong: var(--lgx-blue-11);
+  --lgx-brand-glow: rgba(73, 128, 255, 0.45);
+
+  --lgx-chat-shimmer-base: var(--lgx-n-text-muted);
+  --lgx-chat-shimmer-accent: var(--lgx-blue-11);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --lgx-shadow: var(--shadow-sm);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 24px 50px rgba(0, 0, 0, 0.6);
+  --shadow-2xl: 0 28px 60px rgba(0, 0, 0, 0.65);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 20px 50px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 28px -6px rgba(0, 0, 0, 0.45);
+  --shadow-brand: 0 0 0 1px rgba(73, 128, 255, 0.25), 0 8px 40px rgba(49, 107, 254, 0.3);
+  --lgx-glow-primary: rgba(49, 107, 254, 0.45);
+  --lgx-glow-accent: rgba(199, 255, 59, 0.4);
+
+  /* ─── Glass, dark canvas — recipe A (spec §2.2) ──────────────────────────── */
+  /* Dark has no glass: every recipe resolves to a solid matte panel with a hairline, as on the
+     reference board. The recipes (and their class names) stay, so light mode keeps its glass. */
+  --lgx-glass-bg: var(--lgx-n-surface-1);
+  --lgx-glass-liquid-bg: var(--lgx-n-surface-1);
+  --lgx-glass-hover: var(--lgx-n-surface-3);
+  --lgx-glass-border: var(--lgx-n-border);
+  --lgx-glass-border-strong: var(--lgx-n-border-strong);
+  --lgx-glass-highlight: rgba(255, 255, 255, 0.035);
+  --lgx-glass-edge: transparent;
+  --lgx-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 20px 50px rgba(0, 0, 0, 0.35);
+  --lgx-glass-saturate: 100%;
+  --lgx-glass-brightness: 1;
+
+  --lgx-field-focus-ring: color-mix(in oklab, var(--lgx-ring) 32%, transparent);
+}
+
+/* (The platform's OS-preference fallback is left out: in an app it would set `color-scheme` on the
+   app's own <html>. Dark mode here follows a `dark` class only.) */

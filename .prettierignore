@@ -1,0 +1,8 @@
+dist
+node_modules
+pnpm-lock.yaml
+.next
+CHANGELOG.md
+packages/*/CHANGELOG.md
+packages/genui/tests/a2ui-spec
+examples/*/recorded

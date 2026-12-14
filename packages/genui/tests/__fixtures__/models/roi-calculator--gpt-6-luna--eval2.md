@@ -1,0 +1,8 @@
+Adjust the inputs to explore the campaign. ROI is calculated against **gross profit after ad
+spend**: (gross profit − budget) ÷ budget.
+
+```ligax-ui
+{"v":1,"id":"paid-ads-what-if","title":"Paid ads campaign what-if","state":{"budget":20000,"cpc":1.2,"conversion":3,"aov":85,"margin":40}}
+{"derive":{"clicks":"budget/cpc","orders":"clicks*conversion/100","revenue":"orders*aov","grossProfit":"revenue*margin/100","roi":"(grossProfit-budget)/budget"}}
+{"id":"root","t":"stack","c":[{"id":"inputs","t":"card","title":"Campaign assumptions","c":[{"id":"budget","t":"slider","bind":"budget","label":"Budget","min":1000,"max":100000,"step":500,"fmt":"usd"},{"id":"cpc","t":"slider","bind":"cpc","label":"Cost per click (CPC)","min":0.1,"max":20,"step":0.1,"fmt":"usd"},{"id":"conversion","t":"slider","bind":"conversion","label":"Conversion rate","min":0,"max":20,"step":0.1,"fmt":"pct"},{"id":"aov","t":"slider","bind":"aov","label":"Average order value (AOV)","min":1,"max":1000,"step":1,"fmt":"usd"},{"id":"margin","t":"slider","bind":"margin","label":"Gross margin","min":0,"max":100,"step":1,"fmt":"pct"}]},{"id":"results","t":"card","title":"Estimated results","c":[{"id":"stats","t":"stats","items":[{"label":"Clicks","value":"=clicks","fmt":"int"},{"label":"Orders","value":"=orders","fmt":"num"},{"label":"Revenue","value":"=revenue","fmt":"usd"},{"label":"Gross profit","value":"=grossProfit","fmt":"usd"},{"label":"ROI","value":"=roi","fmt":"pct"}]},{"id":"note","t":"md","text":"Estimates are fractional where the inputs imply an average; actual clicks and orders will be whole numbers."}]}]}
+```

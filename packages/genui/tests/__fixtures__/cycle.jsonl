@@ -1,0 +1,3 @@
+{"v":1,"id":"cyc","state":{"x":1}}
+{"derive":{"a":"b + 1","b":"a + 1","c":"x * 2","d":"a + c"}}
+{"id":"root","t":"stats","items":[{"label":"a","value":"=a"},{"label":"c","value":"=c"}]}

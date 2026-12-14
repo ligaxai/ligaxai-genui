@@ -1,0 +1,213 @@
+name: Release
+
+# Copied from ligaxai-typescript (2026-12-11, when this library went public) so both libraries
+# release the same way; only the pinned action versions and package names differ.
+
+# Two channels, same package names, one registry:
+#
+#   dev  — every push to `dev` publishes a snapshot of every publishable package as
+#          `<version>-dev.<run>` under the npm dist-tag `dev`. `npm i @ligaxai/genui` (tag `latest`)
+#          never resolves these; `npm i @ligaxai/genui@dev` or an exact pin does. Environment `npm-dev`.
+#   main — Changesets: on every push to main, open/refresh the "Version packages" PR; once it is
+#          merged (no changesets left), publish the bumped packages under `latest`. Environment `npm`.
+#
+# **Who can publish.** Only the `publish-*` jobs hold `id-token: write`, the credential npm trusted
+# publishing exchanges for a publish token. They install nothing and build nothing: they download
+# the tarballs a build job packed and run `npm publish` on each, so no dependency's code ever runs
+# with release rights. Every job gets only the permissions it needs; nothing is granted at the top.
+# The `npm` and `npm-dev` environments must be restricted to `main` and `dev` (repository settings),
+# and npm's trusted-publisher entry names this file and the environment.
+#
+# **Two switches, one per channel** (repository *variables*, not secrets: a secret cannot be read in a
+# job's `if:`, and an on/off switch is not secret). Anything other than the exact string `true` is off.
+#   PUBLISH_DEV_ENABLED   true → every push to `dev` publishes a snapshot under `dev`.
+#   PUBLISH_MAIN_ENABLED  true → pushes to `main` run the stable (Changesets) release under `latest`.
+# While a switch is off the dev build still runs and packs (so a broken build is still caught), the
+# main release does nothing at all, and the run ends with a notice saying which switch is off.
+#
+# **Versions only go up.** `snapshot-version.mjs` never stamps a base below what the registry already
+# holds, and `publish-packages.mjs` refuses any version that is not newer than the dist-tag it would
+# move. A re-run of the same workflow run reuses its run number and skips what is already published.
+#
+# The first publish of each package is manual (`node scripts/publish-packages.mjs release dev` from a
+# maintainer's machine, with 2FA): npm attaches a trusted publisher only to a package that exists.
+
+on:
+  push:
+    branches: [main, dev]
+
+concurrency: release-${{ github.ref }}
+
+permissions: {}
+
+jobs:
+  # ── dev snapshots ────────────────────────────────────────────────────────────────────────────
+  build-dev:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Stamp snapshot versions (not committed)
+        run: node scripts/snapshot-version.mjs "dev.${GITHUB_RUN_NUMBER}"
+      - run: node scripts/publish-packages.mjs pack release-tarballs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tarballs
+          path: release-tarballs/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Dev publishing is switched off
+        if: vars.PUBLISH_DEV_ENABLED != 'true'
+        run: |
+          echo "::notice title=npm publish skipped::Repository variable PUBLISH_DEV_ENABLED is not 'true'. Built and packed; nothing published."
+
+  publish-dev:
+    needs: build-dev
+    if: github.ref == 'refs/heads/dev' && vars.PUBLISH_DEV_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm-dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Trusted publishing needs npm ≥ 11.5.1 doing the publish; an exact version, not a range.
+      - run: npm install -g npm@11.21.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarballs
+          path: release-tarballs
+      - run: node scripts/publish-packages.mjs publish release-tarballs dev
+
+  # ── stable releases ──────────────────────────────────────────────────────────────────────────
+  main-switched-off:
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_MAIN_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    steps:
+      - run: |
+          echo "::notice title=Stable release skipped::Repository variable PUBLISH_MAIN_ENABLED is not 'true'. Nothing versioned or published from main."
+
+  version:
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_MAIN_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release: ${{ steps.changesets.outputs.hasChangesets == 'false' }}
+    steps:
+      # Keeps the token: changesets pushes the version branch. This job uploads no artifacts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      # Opens or refreshes the "Version packages" PR while changesets are pending; publishes
+      # nothing itself.
+      - name: Version PR
+        id: changesets
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1
+        with:
+          version: pnpm version
+          title: 'chore: version packages'
+          commit: 'chore: version packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-stable:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: node scripts/publish-packages.mjs pack release-tarballs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tarballs
+          path: release-tarballs/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-stable:
+    needs: build-stable
+    if: vars.PUBLISH_MAIN_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm install -g npm@11.21.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarballs
+          path: release-tarballs
+      - run: node scripts/publish-packages.mjs publish release-tarballs latest
+
+  tag-stable:
+    needs: publish-stable
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      # Keeps the token: this job pushes the release tags. It uploads no artifacts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarballs
+          path: release-tarballs
+      # One tag per published package (`@ligaxai/genui@0.1.0`), as `changeset tag` would write.
+      - name: Tag the release
+        run: |
+          node -e '
+            const m = require("./release-tarballs/manifest.json");
+            for (const { name, version } of m) console.log(`${name}@${version}`);
+          ' | while read -r tag; do
+            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              git tag "$tag" && git push origin "refs/tags/$tag"
+            fi
+          done

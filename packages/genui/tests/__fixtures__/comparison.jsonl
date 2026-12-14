@@ -1,0 +1,2 @@
+{"v":1,"id":"plan-compare","title":"Compare plans"}
+{"id":"root","t":"compare","cols":[{"title":"Team","badge":"Popular","items":[{"label":"Seats","value":25},{"label":"Price","value":49,"fmt":"usd"}]},{"title":"Enterprise","items":[{"label":"Seats","value":"Unlimited"},{"label":"Price","value":"Custom"}]}]}

@@ -1,0 +1,22 @@
+data: {"type":"RUN_STARTED","threadId":"5faf38cb-33fc-4383-9083-a6940bc2072f","runId":"9051fcda-09ca-4893-8b2e-4a720c04e90b","protocolVersion":"1.0"}
+
+data: {"type":"TOOL_CALL_START","toolCallId":"call_15887266662988947785","toolCallName":"generate_a2ui"}
+
+data: {"type":"TOOL_CALL_ARGS","toolCallId":"call_15887266662988947785","delta":"{\"target_surface_id\":\"validation-surface\",\"intent\":\"update\",\"changes\":\"update title and items as requested\"}"}
+
+data: {"type":"TOOL_CALL_END","toolCallId":"call_15887266662988947785"}
+
+data: {"type":"ACTIVITY_SNAPSHOT","messageId":"a2ui-surface-call_15887266662988947785","activityType":"a2ui-surface","content":{"a2ui_operations":[{"version":"1.0","createSurface":{"surfaceId":"validation-surface","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","sendDataModel":true,"metadata":{"extensions":{"source":"adk-update-validation"}}}},{"version":"1.0","updateComponents":{"surfaceId":"validation-surface","components":[{"text":{"@path":"/title"},"id":"heading","component":"Text"},{"text":{"@path":"name"},"id":"row","component":"Text"},{"children":{"path":"/items","componentId":"row"},"id":"items","component":"List"},{"children":["heading","items"],"id":"root","component":"Column"}]}},{"version":"1.0","updateDataModel":{"surfaceId":"validation-surface","path":"/","value":{"title":"CPK187_UPDATED","items":[{"name":"Alpha"},{"name":"Beta"}]}}}],"inferenceFormat":"express"},"replace":true}
+
+data: {"type":"ACTIVITY_SNAPSHOT","messageId":"a2ui-surface-call_15887266662988947785","activityType":"a2ui-surface","content":{"a2ui_operations":[{"version":"1.0","createSurface":{"surfaceId":"validation-surface","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","sendDataModel":true,"metadata":{"extensions":{"source":"adk-update-validation"}}}},{"version":"1.0","updateComponents":{"surfaceId":"validation-surface","components":[{"text":{"@path":"/title"},"id":"heading","component":"Text"},{"text":{"@path":"name"},"id":"row","component":"Text"},{"children":{"path":"/items","componentId":"row"},"id":"items","component":"List"},{"children":["heading","items"],"id":"root","component":"Column"}]}},{"version":"1.0","updateDataModel":{"surfaceId":"validation-surface","path":"/","value":{"title":"CPK187_UPDATED","items":[{"name":"Gamma"},{"name":"Delta"}]}}}],"inferenceFormat":"express"},"replace":true}
+
+data: {"type":"TOOL_CALL_RESULT","messageId":"933b123f-da1d-4307-9b99-3d24f14d4f8a","toolCallId":"call_15887266662988947785","content":"{\"a2ui_operations\": [{\"version\": \"1.0\", \"updateComponents\": {\"surfaceId\": \"validation-surface\", \"components\": [{\"text\": {\"@path\": \"/title\"}, \"id\": \"heading\", \"component\": \"Text\"}, {\"text\": {\"@path\": \"name\"}, \"id\": \"row\", \"component\": \"Text\"}, {\"children\": {\"path\": \"/items\", \"componentId\": \"row\"}, \"id\": \"items\", \"component\": \"List\"}, {\"children\": [\"heading\", \"items\"], \"id\": \"root\", \"component\": \"Column\"}]}}, {\"version\": \"1.0\", \"updateDataModel\": {\"surfaceId\": \"validation-surface\", \"path\": \"/\", \"value\": {\"title\": \"CPK187_UPDATED\", \"items\": [{\"name\": \"Gamma\"}, {\"name\": \"Delta\"}]}}}]}"}
+
+data: {"type":"TEXT_MESSAGE_START","messageId":"dcd1b5f0-1807-4368-9f4f-dcdccf4244c8","role":"assistant"}
+
+data: {"type":"TEXT_MESSAGE_CONTENT","messageId":"dcd1b5f0-1807-4368-9f4f-dcdccf4244c8","delta":"Done"}
+
+data: {"type":"TEXT_MESSAGE_END","messageId":"dcd1b5f0-1807-4368-9f4f-dcdccf4244c8"}
+
+data: {"type":"RUN_FINISHED","threadId":"5faf38cb-33fc-4383-9083-a6940bc2072f","runId":"9051fcda-09ca-4893-8b2e-4a720c04e90b"}
+

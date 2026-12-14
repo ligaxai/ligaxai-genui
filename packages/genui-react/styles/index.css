@@ -1,0 +1,23 @@
+/*
+ * @ligaxai/genui-react/styles.css — the LigaX look for apps that do not have the LigaX theme.
+ *
+ * Built from the platform's own token and theme files (copied, every token renamed `--lgx-*` so
+ * nothing here reads or overrides an app's `--background`), plus exactly the Tailwind utilities the
+ * renderer uses. No preflight: the app's element defaults are left alone.
+ *
+ * Restyle by setting the tokens: `:root { --lgx-primary: …; --lgx-radius: … }`. Dark mode follows a
+ * `dark` class on an ancestor (`<html class="dark">`), like the platform.
+ *
+ * App components (`defineCatalog`) are drawn headless and are not styled by this file.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../src';
+
+@custom-variant dark (&:is(.dark *));
+
+@import './tokens.css';
+@import './theme-dark.css';
+@import './theme.css';
+@import './utilities.css';

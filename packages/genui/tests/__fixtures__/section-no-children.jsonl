@@ -1,0 +1,11 @@
+{"v":1,"id":"car-lease-buy","title":"Lease vs. buy","state":{"price":40000,"apr":6.5,"down":5000,"lease":500}}
+{"derive":{"payment":"pmt(apr/1200,60,price-down)","buyCost":"down+payment*60","leaseCost":"lease*60"}}
+{"id":"root","t":"stack","c":["buy","leasing","result"]}
+{"id":"buy","t":"section","title":"Buying"}
+{"id":"buyInputs","t":"grid","cols":2,"c":["price","apr","down"]}
+{"id":"price","t":"slider","bind":"price","label":"Car price","min":20000,"max":80000,"step":1000,"fmt":"usd"}
+{"id":"apr","t":"slider","bind":"apr","label":"Loan APR (%)","min":0,"max":15,"step":0.1,"fmt":"pct"}
+{"id":"down","t":"slider","bind":"down","label":"Down payment","min":0,"max":20000,"step":500,"fmt":"usd"}
+{"id":"leasing","t":"section","title":"Leasing"}
+{"id":"leaseInputs","t":"slider","bind":"lease","label":"Monthly lease","min":200,"max":1200,"step":10,"fmt":"usd"}
+{"id":"result","t":"stats","items":[{"label":"Buy","value":"=buyCost","fmt":"usd"},{"label":"Lease","value":"=leaseCost","fmt":"usd"}]}

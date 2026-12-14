@@ -1,0 +1,6 @@
+{"v":1,"id":"q3-revenue","title":"Q3 revenue","state":{"region":"All"}}
+{"id":"root","t":"stack","c":["kpis","region","chart","table"]}
+{"id":"kpis","t":"stats","items":[{"label":"Revenue","value":4820000,"fmt":"usd","sub":"+12% QoQ","tone":"success"},{"label":"Churn","value":2.4,"fmt":"pct","tone":"warning"}]}
+{"id":"region","t":"select","bind":"region","label":"Region","options":["All","EMEA","APAC","Americas"]}
+{"id":"chart","t":"chart","kind":"bar","title":"Revenue by month","x":["Jul","Aug","Sep"],"series":[{"name":"2026","data":[1500000,1580000,1740000]}],"fmt":"usd"}
+{"id":"table","t":"table","sortable":true,"cols":[{"key":"region","label":"Region"},{"key":"revenue","label":"Revenue","fmt":"usd","align":"right"}],"rows":[{"region":"EMEA","revenue":1900000},{"region":"APAC","revenue":1320000},{"region":"Americas","revenue":1600000}]}
