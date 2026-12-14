@@ -29,9 +29,12 @@ Owner: "lets make it public also now with a securly" (2026-12-11).
   environments, and a required approval before a stable publish. The first publish is a manual
   `0.1.0-dev.0` under `dev` only, because npm attaches a trusted publisher only to a package that
   exists; `latest` is first set by CI, with provenance.
-- **Only listed logins may open pull requests** (`.github/CONTRIBUTORS`, enforced by
-  `contributors.yml`, as in the SDK); anyone may open an issue. Workflows, the allow-list,
-  `CODEOWNERS` and the publish script are owned by the repository owner.
+- **Only collaborators may open pull requests**; anyone may open an issue. Workflows, `CODEOWNERS`
+  and the release scripts are owned by the repository owner. (Amended 2026-12-14: this was first a
+  `pull_request_target` workflow closing pull requests from logins outside `.github/CONTRIBUTORS`,
+  copied from the SDK. GitHub blocks `pull_request_target` in public repositories by default since
+  2026-12-02, so the workflow could no longer start; the repository's own "Pull requests:
+  Collaborators only" setting does the same with no workflow at all.)
 - **Retired:** the GitHub Packages dev channel, the `@ligax-ai/*` rename (`scripts/registry.mjs`)
   and, once 0.1.0 is on npm, the packed tarballs in the LigaX apps. This supersedes "No public npm
   channel and no public links yet" and the GitHub Packages bullet of the base-setup entry.

@@ -27,9 +27,9 @@ Add a changeset (`pnpm changeset`) whenever a published package changes.
 
 ## Who can open a pull request
 
-This repository is public. Anyone may open an issue. Pull requests are limited to the logins in
-`.github/CONTRIBUTORS`; a workflow closes others with a note asking for an issue instead. Adding a
-login is a reviewed change to that file.
+This repository is public. Anyone may open an issue. Pull requests are limited to collaborators
+(Settings → General → Pull requests: **Collaborators only**); anyone else is asked to open an issue
+instead. Becoming a collaborator is the owner's decision.
 
 ## Releases
 

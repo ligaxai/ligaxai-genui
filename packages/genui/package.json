@@ -1,6 +1,6 @@
 {
   "name": "@ligaxai/genui",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Framework-free core of LigaX generative UI: parse, validate, bind and run A2UI surfaces streamed over AG-UI",
   "license": "Apache-2.0",
   "repository": {

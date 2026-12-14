@@ -1,7 +1,6 @@
-# Workflow, allow-list and ownership edits must be approved by the repository owner (as in
+# Workflow, release-script and ownership edits must be approved by the repository owner (as in
 # ligaxai-typescript). Other pull requests still need one review; they do not need this owner.
 /.github/workflows/ @ligaments-sadain
-/.github/CONTRIBUTORS @ligaments-sadain
 /.github/CODEOWNERS @ligaments-sadain
 /scripts/publish-packages.mjs @ligaments-sadain
 /scripts/check-pack.mjs @ligaments-sadain
