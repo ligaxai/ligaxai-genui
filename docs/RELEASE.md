@@ -50,7 +50,10 @@ packs, so a broken release is caught; with the main switch off, `main` does noth
    changesets. Commit the result to the release pull request. Doing it there, not through the
    Changesets bot, matters: a pull request the bot opens with the workflow token never runs CI, so
    the required `ci-gate` check could never pass on it.
-2. Merge it with **Create a merge commit** (never squash).
+2. Merge it with **Create a merge commit** (never squash). Then check that `dev` still exists: the
+   repository deletes a pull request's head branch on merge, and the owner's ruleset bypass lets
+   that deletion through for `dev` too (it happened on the first stable release, 2026-12-14). If it
+   is gone, press **Restore branch** on the merged pull request.
 3. The Release workflow builds and waits in the `npm` environment: open the run and choose **Review
    deployments → npm → Approve and deploy**.
 4. It publishes under `latest` and tags `@ligaxai/genui@X.Y.Z` and `@ligaxai/genui-react@X.Y.Z`.
