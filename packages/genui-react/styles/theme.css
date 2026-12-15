@@ -237,27 +237,27 @@
   --radius-full: var(--lgx-r-full);
 
   /* ─── Shadows ────────────────────────────────────────────────────────────── */
-  --shadow-xs: var(--shadow-xs);
-  --shadow-sm: var(--shadow-sm);
+  --shadow-xs: var(--lgx-shadow-xs);
+  --shadow-sm: var(--lgx-shadow-sm);
   --lgx-shadow: var(--lgx-shadow);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-2xl: var(--shadow-2xl);
-  --shadow-brand: var(--shadow-brand);
+  --shadow-md: var(--lgx-shadow-md);
+  --shadow-lg: var(--lgx-shadow-lg);
+  --shadow-xl: var(--lgx-shadow-xl);
+  --shadow-2xl: var(--lgx-shadow-2xl);
+  --shadow-brand: var(--lgx-shadow-brand);
 
   /* ─── Containers: max-w-prose/content/marketing/wide (spec §4.2) ─────────── */
-  --container-prose: var(--container-prose);
-  --container-content: var(--container-content);
-  --container-marketing: var(--container-marketing);
-  --container-wide: var(--container-wide);
+  --container-prose: var(--lgx-container-prose);
+  --container-content: var(--lgx-container-content);
+  --container-marketing: var(--lgx-container-marketing);
+  --container-wide: var(--lgx-container-wide);
 
   /* ─── Motion ─────────────────────────────────────────────────────────────── */
-  --ease-out: var(--ease-out);
-  --ease-out-expo: var(--ease-out-expo);
-  --ease-in-out: var(--ease-in-out);
-  --ease-swift: var(--ease-swift);
-  --ease-drawer: var(--ease-drawer);
+  --ease-out: var(--lgx-ease-out);
+  --ease-out-expo: var(--lgx-ease-out-expo);
+  --ease-in-out: var(--lgx-ease-in-out);
+  --ease-swift: var(--lgx-ease-swift);
+  --ease-drawer: var(--lgx-ease-drawer);
 
   --animate-gradient: gradient 8s linear infinite;
   --animate-aurora-drift: aurora-drift 42s ease-in-out infinite;
