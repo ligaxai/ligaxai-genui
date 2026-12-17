@@ -178,7 +178,10 @@ function SurfaceBody({ source, complete, maxBytes, definition }: GenUiSurfacePro
 
   if (superseded) {
     return (
-      <div className="mb-4 flex items-center gap-2 rounded-xl border border-dashed border-border px-4 py-2.5 text-body-sm text-muted-foreground">
+      <div
+        data-lgx-ui=""
+        className="mb-4 flex items-center gap-2 rounded-xl border border-dashed border-border px-4 py-2.5 text-body-sm text-muted-foreground"
+      >
         <Sparkles className="size-3.5" aria-hidden />
         {def.title ?? 'This view'} was updated below.
       </div>
@@ -208,7 +211,10 @@ function SurfaceBody({ source, complete, maxBytes, definition }: GenUiSurfacePro
 
 function PanelPlaceholder({ def, onClose }: { def: SurfaceDefinition; onClose: () => void }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+    <div
+      data-lgx-ui=""
+      className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3"
+    >
       <div className="min-w-0">
         <p className="truncate text-body-sm font-semibold text-foreground">
           {def.title ?? 'Interactive view'}
@@ -260,6 +266,7 @@ function SurfaceFrame({ inPanel }: { inPanel: boolean }) {
   return (
     <section
       ref={sectionRef}
+      data-lgx-ui=""
       aria-labelledby={def.title ? titleId : undefined}
       aria-label={def.title ? undefined : 'Interactive view'}
       // The answer around this is a live region; this must not narrate itself while it streams.
