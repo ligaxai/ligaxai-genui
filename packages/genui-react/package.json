@@ -1,6 +1,6 @@
 {
   "name": "@ligaxai/genui-react",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "React renderer for LigaX generative UI: the LigaX catalog, or bring your own components",
   "license": "Apache-2.0",
   "repository": {

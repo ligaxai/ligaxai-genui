@@ -1,5 +1,19 @@
 # @ligaxai/genui-react
 
+## 0.2.0
+
+### Minor Changes
+
+- 019c170: Opt-in extra components (`approval`, `gantt`, `heatmap`, `fishbone`, `avatar`, `photo`) that cost
+  nothing in the always-on guidance; chart zones, thresholds and event markers plus a `waterfall`
+  kind; chart colours themed by `--lgx-chart-*` tokens; table row selection and row buttons; and
+  `useLiveSurface` / `encodeLive` for A2UI updates pushed over SSE without a new run.
+
+### Patch Changes
+
+- Updated dependencies [019c170]
+  - @ligaxai/genui@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes
