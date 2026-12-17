@@ -40,11 +40,17 @@ export function ActionButton({
   action,
   sourceId,
   size = 'sm',
+  row,
 }: {
   action: ActionSpec;
   sourceId: string;
   /** `default` for a page's opening actions; everywhere else a surface's buttons stay small. */
   size?: 'sm' | 'default';
+  /**
+   * A table row's values and its name, for a button on that row: an `ask` sends them with the
+   * question and names the row in the message, so the agent knows which row was meant.
+   */
+  row?: { values: Record<string, Value>; label: string };
 }) {
   const surface = useSurface();
   const { def, values, dispatch, host, runtime } = surface;
@@ -73,6 +79,13 @@ export function ActionButton({
     switch (action.do) {
       case 'ask': {
         const event = buildAskEvent({ def, sourceId, action, values });
+        if (row) {
+          host.onAsk?.(
+            { ...event, values: { ...event.values, ...row.values } },
+            `${askMessage(action, lookup)} (${row.label})`,
+          );
+          return;
+        }
         host.onAsk?.(event, askMessage(action, lookup));
         return;
       }

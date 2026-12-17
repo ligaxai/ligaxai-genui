@@ -13,7 +13,7 @@ import {
 import { BASIC_RENDERERS } from './basic-renderers';
 import { customRenderers, type GenUiComponents } from './custom';
 import { GenUiHostProvider, useGenUiHost, type GenUiHost } from './renderer/host';
-import { LIGAX_RENDERERS } from './renderer/ligax-renderers';
+import { EXTRA_RENDERERS, LIGAX_RENDERERS } from './renderer/ligax-renderers';
 import { RenderersContext, type NodeRenderer } from './renderer/node';
 
 export interface GenUiConfig {
@@ -32,6 +32,7 @@ export function withBridge(base: Catalog): Catalog {
 /** What a surface draws with when no provider says otherwise. */
 export const DEFAULT_RENDERERS: Readonly<Record<string, NodeRenderer>> = {
   ...LIGAX_RENDERERS,
+  ...EXTRA_RENDERERS,
   ...BASIC_RENDERERS,
 };
 

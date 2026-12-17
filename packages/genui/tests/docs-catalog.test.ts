@@ -7,7 +7,15 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, test } from 'vitest';
 
-import { CATALOG_PATH, REGENERATE, catalogDoc } from '../../../scripts/docs-catalog';
+import {
+  CATALOG_PATH,
+  EXTRA_PATH,
+  REGENERATE,
+  catalogDoc,
+  catalogMarkdown,
+  formatMarkdown,
+} from '../../../scripts/docs-catalog';
+import { EXTRA_CATALOG } from '../src/extras';
 import { LIGAX_CATALOG } from '../src/catalog';
 
 describe('docs/CATALOG.md', () => {
@@ -27,5 +35,16 @@ describe('docs/CATALOG.md', () => {
       for (const prop of Object.keys(entry.props.shape))
         expect(doc, `${entry.type}.${prop}`).toContain(`| \`${prop}\``);
     }
+  });
+});
+
+describe('docs/CATALOG-EXTRA.md', () => {
+  test(`is the generated reference for the extra catalogue (run \`${REGENERATE}\`)`, async () => {
+    const committed = readFileSync(EXTRA_PATH, 'utf8');
+    const generated = await formatMarkdown(catalogMarkdown(EXTRA_CATALOG), EXTRA_PATH);
+    expect(
+      committed === generated,
+      `docs/CATALOG-EXTRA.md is out of date. Run \`${REGENERATE}\`.`,
+    ).toBe(true);
   });
 });
