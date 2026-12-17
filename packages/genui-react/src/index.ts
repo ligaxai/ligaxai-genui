@@ -30,6 +30,8 @@ export {
   type FlowClock,
   type FlowRenderProps,
   type FlowStepDetail,
+  type ApprovalDecision,
+  type ApprovalOutcome,
   type GenUiAction,
   type GenUiHost,
 } from './renderer/host.js';
@@ -51,9 +53,21 @@ export {
   useRenderers,
   type NodeRenderer,
 } from './renderer/node.js';
-export { LIGAX_RENDERERS } from './renderer/ligax-renderers.js';
+export { EXTRA_RENDERERS, LIGAX_RENDERERS } from './renderer/ligax-renderers.js';
+export {
+  ApprovalNode,
+  AvatarNode,
+  FishboneNode,
+  GanttNode,
+  HeatmapNode,
+  PhotoNode,
+  ganttScale,
+  heatCell,
+  initialsOf,
+} from './renderer/extras.js';
 export { BASIC_ICONS, BASIC_RENDERERS } from './basic-renderers.js';
 export { customRenderers, type GenUiComponentProps, type GenUiComponents } from './custom.js';
+export { useLiveSurface, type LiveSurface, type LiveSurfaceOptions } from './live.js';
 export {
   useGenUiAction,
   useGenUiStream,
@@ -62,7 +76,7 @@ export {
   type StreamPiece,
   type TextSource,
 } from './hooks.js';
-export { ChartView } from './renderer/chart.js';
+export { ChartView, chartLabel, readChartTheme } from './renderer/chart.js';
 // Building blocks for a host's own full-access renderers (the platform's page components).
 export { ActionButton } from './renderer/actions.js';
 export { Emphasis } from './renderer/content.js';

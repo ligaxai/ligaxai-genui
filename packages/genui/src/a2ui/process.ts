@@ -74,12 +74,21 @@ interface SurfaceState {
 
 /** Our surface ids are kebab-case; an A2UI id may be anything. */
 function surfaceSlug(id: string): string {
-  let slug = id
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  let slug = trimDashes(id.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
   if (!/^[a-z]/.test(slug)) slug = `s-${slug}`;
-  return slug.slice(0, 48).replace(/-+$/, '') || 'surface';
+  return trimDashes(slug.slice(0, 48)) || 'surface';
+}
+
+/**
+ * Strips leading and trailing dashes in one pass. Not `/-+$/`: the id comes from the stream, and that
+ * pattern backtracks quadratically on a long run of dashes (CodeQL js/polynomial-redos).
+ */
+function trimDashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '-') start++;
+  while (end > start && value[end - 1] === '-') end--;
+  return value.slice(start, end);
 }
 
 const COMPONENT_ID = /^[A-Za-z][A-Za-z0-9_-]{0,47}$/;
@@ -616,8 +625,12 @@ function ligaxLine(
       const formula = formulaOf(value, issues);
       if (formula !== undefined) out.if = formula.replace(/^\((.*)\)$/, '$1');
       else if (value === false) out.if = 'false';
-    } else if (entry.type === 'actions' && key === 'items' && Array.isArray(value))
-      out.items = (value as Record<string, unknown>[])
+    } else if (
+      ((entry.type === 'actions' && key === 'items') ||
+        (entry.type === 'table' && key === 'rowActions')) &&
+      Array.isArray(value)
+    )
+      out[key] = (value as Record<string, unknown>[])
         .map((item) => actionItem(item, issues))
         .filter((item): item is Record<string, unknown> => item !== null);
     else out[key] = fromDynamic(value, issues);

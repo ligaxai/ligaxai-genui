@@ -323,6 +323,9 @@ export const CHART_KINDS = [
   'scatter',
   'funnel',
   'gauge',
+  // A running total built from steps (an OEE loss waterfall, a budget bridge): the first value is the
+  // starting bar, each next value a change, and a `null` draws the running total there.
+  'waterfall',
 ] as const;
 
 /**
@@ -372,6 +375,38 @@ export const chartSchema = z.object({
   /** Gauge: the scale's maximum. */
   max: num.optional(),
   h: z.number().min(120).max(800).optional(),
+  /**
+   * Reference bands on the value axis — severity zones (ISO vibration zones A–D, a target range).
+   * Tinted areas with a label, drawn behind the data, never extra series: a reader sees the zone a
+   * value sits in without a second legend entry (REQ-2026-12-17 R3.2).
+   */
+  bands: z
+    .array(z.object({ from: num, to: num, label: label.optional(), tone: tone.optional() }))
+    .max(8)
+    .optional(),
+  /** Threshold lines: `y` across the chart (an alarm limit) or `x` down it (a planned stop). */
+  lines: z
+    .array(
+      z.object({
+        y: num.optional(),
+        x: z.union([z.string().max(60), z.number()]).optional(),
+        label: label.optional(),
+        tone: tone.optional(),
+      }),
+    )
+    .max(8)
+    .optional(),
+  /** Event markers at an `x` (a skipped service, a collision): a pin with a short label. */
+  marks: z
+    .array(
+      z.object({
+        x: z.union([z.string().max(60), z.number()]),
+        label: label,
+        tone: tone.optional(),
+      }),
+    )
+    .max(20)
+    .optional(),
 });
 export type ChartSpec = z.infer<typeof chartSchema>;
 
@@ -601,7 +636,7 @@ const entries: CatalogEntry[] = [
     type: 'table',
     category: 'data',
     summary: 'Rows and columns; sortable and filterable.',
-    sig: 'cols:[{key,label,fmt?,align?}] rows:[{key:value}] title? sortable? filter?',
+    sig: 'cols:[{key,label,fmt?,align?}] rows:[{key:value}] title? sortable? filter? rowKey? select?:one|many bind? rowActions?:[{label,do,prompt?}]',
     props: z.object({
       cols: z
         .array(
@@ -618,6 +653,19 @@ const entries: CatalogEntry[] = [
       title: label.optional(),
       sortable: z.boolean().optional(),
       filter: z.boolean().optional(),
+      /**
+       * Which column identifies a row (`id`). Selection and row actions use it, so a sorted or
+       * filtered table still reports the right row. Default: the first column.
+       */
+      rowKey: z.string().max(60).optional(),
+      /** Let the person pick rows: `one` or `many`. The picked row keys go to `bind` as a list. */
+      select: z.enum(['one', 'many']).optional(),
+      bind: stateKey.optional(),
+      /**
+       * Buttons on every row (REQ-2026-12-17 R3.7): an `ask` sends that row's values with the
+       * question; a `goto` opens a tab or part of the view. At most three, so a row stays one line.
+       */
+      rowActions: z.array(actionSchema).max(3).optional(),
     }),
     aliases: ['datatable', 'grid-table'],
   },
@@ -625,7 +673,7 @@ const entries: CatalogEntry[] = [
     type: 'chart',
     category: 'data',
     summary: `A chart: ${CHART_KINDS.join(', ')}. x and data may be expressions.`,
-    sig: 'kind x? series:[{name?,data}] title? fmt? max? h?',
+    sig: 'kind x? series:[{name?,data}] title? fmt? max? h? bands?:[{from,to,label?}] lines?:[{y?,x?,label?}] marks?:[{x,label}]',
     props: chartSchema,
     aliases: ['graph', 'plot'],
   },

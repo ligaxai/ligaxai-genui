@@ -166,8 +166,13 @@ function componentOf(
       }));
     else if (key === 'bind' && typeof value === 'string')
       out[entry.input ? 'value' : 'bind'] = { '@path': keyPointer(def, value) };
-    else if (node.type === 'actions' && key === 'items' && Array.isArray(value))
-      out.items = (value as Record<string, unknown>[]).map((item) => {
+    else if (
+      ((node.type === 'actions' && key === 'items') ||
+        (node.type === 'table' && key === 'rowActions')) &&
+      Array.isArray(value)
+    )
+      // A table's row buttons are the same buttons as an `actions` list (REQ-2026-12-17 R3.7).
+      out[key] = (value as Record<string, unknown>[]).map((item) => {
         const rest: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(item)) if (!ACTION_ONLY.has(k)) rest[k] = toDynamic(v);
         // `include: "all"` also means values added later; peers get the expanded context.

@@ -4,7 +4,13 @@ import * as React from 'react';
 
 import { Skeleton } from '../ui/skeleton';
 import { CHART_PALETTE_DARK, CHART_PALETTE_LIGHT } from '../ui/chart-palette';
-import { chartOption, type ChartSpec, type ChartTheme, type ComponentNode } from '@ligaxai/genui';
+import {
+  TONES,
+  chartOption,
+  type ChartSpec,
+  type ChartTheme,
+  type ComponentNode,
+} from '@ligaxai/genui';
 
 import { lookupIn, useSurface } from './context';
 
@@ -49,6 +55,42 @@ function useReducedMotion(): boolean {
   );
 }
 
+/** The built-in theme, used when a token is not set (a host that strips the library's tokens). */
+function fallbackTheme(dark: boolean): ChartTheme {
+  return {
+    palette: dark ? CHART_PALETTE_DARK : CHART_PALETTE_LIGHT,
+    text: dark ? 'rgba(229,231,235,0.85)' : 'rgba(55,65,81,0.9)',
+    line: dark ? 'rgba(255,255,255,0.10)' : 'rgba(17,24,39,0.08)',
+  };
+}
+
+/**
+ * The chart theme from the `--lgx-chart-*` tokens, read off the chart's own element so a host can
+ * restyle charts for one section, one page or the whole app with plain CSS (REQ-2026-12-17 R3.2).
+ *
+ * ECharts computes colours itself and cannot resolve `var(--…)`, so the tokens are read with
+ * `getComputedStyle` — once on mount and again whenever the theme class flips — and passed as
+ * literal colours. Any token left unset falls back to the built-in constants.
+ */
+export function readChartTheme(element: Element | null, dark: boolean): ChartTheme {
+  const fallback = fallbackTheme(dark);
+  if (!element || typeof getComputedStyle !== 'function') return fallback;
+  const style = getComputedStyle(element);
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  const palette = fallback.palette.map((colour, i) => token(`--lgx-chart-${i + 1}`) || colour);
+  const tones: NonNullable<ChartTheme['tones']> = {};
+  for (const tone of TONES) {
+    const value = token(`--lgx-chart-tone-${tone}`);
+    if (value) tones[tone] = value;
+  }
+  return {
+    palette,
+    text: token('--lgx-chart-text') || fallback.text,
+    line: token('--lgx-chart-grid') || fallback.line,
+    tones,
+  };
+}
+
 function useMounted(): boolean {
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
@@ -67,13 +109,14 @@ export function ChartView({
   const reduced = useReducedMotion();
   const mounted = useMounted();
   const height = spec.h ?? 260;
+  const figure = React.useRef<HTMLElement | null>(null);
+  const [theme, setTheme] = React.useState<ChartTheme>(() => fallbackTheme(dark));
+  // After mount (the element exists) and on every theme flip: tokens differ per mode.
+  React.useLayoutEffect(() => {
+    if (mounted) setTheme(readChartTheme(figure.current, dark));
+  }, [mounted, dark]);
 
   const option = React.useMemo(() => {
-    const theme: ChartTheme = {
-      palette: dark ? CHART_PALETTE_DARK : CHART_PALETTE_LIGHT,
-      text: dark ? 'rgba(229,231,235,0.85)' : 'rgba(55,65,81,0.9)',
-      line: dark ? 'rgba(255,255,255,0.10)' : 'rgba(17,24,39,0.08)',
-    };
     const built = chartOption(spec, theme, values ? lookupIn(values) : undefined);
     return {
       ...built,
@@ -88,17 +131,35 @@ export function ChartView({
         : undefined,
       tooltip: { ...(built.tooltip as object), confine: true },
     };
-  }, [spec, values, dark, reduced]);
+  }, [spec, values, theme, reduced]);
 
   const placeholder = <Skeleton className="w-full rounded-xl" style={{ height }} aria-hidden />;
-  if (!mounted) return placeholder;
   return (
-    <figure className="min-w-0" aria-label={spec.title ?? 'Chart'}>
-      <React.Suspense fallback={placeholder}>
-        <ChartEngine option={option} height={height} />
-      </React.Suspense>
+    <figure ref={figure} className="min-w-0" aria-label={chartLabel(spec)}>
+      {mounted ? (
+        <React.Suspense fallback={placeholder}>
+          <ChartEngine option={option} height={height} />
+        </React.Suspense>
+      ) : (
+        placeholder
+      )}
     </figure>
   );
+}
+
+/**
+ * The chart's accessible name: its title plus the reference parts a sighted reader gets from colour
+ * and position — the zones, limits and events — so a screen reader hears them too.
+ */
+export function chartLabel(spec: ChartSpec): string {
+  const parts = [spec.title ?? 'Chart'];
+  const bands = (spec.bands ?? []).map((b) => b.label).filter(Boolean);
+  if (bands.length) parts.push(`zones: ${bands.join(', ')}`);
+  const lines = (spec.lines ?? []).map((l) => l.label).filter(Boolean);
+  if (lines.length) parts.push(`limits: ${lines.join(', ')}`);
+  const marks = (spec.marks ?? []).map((m) => `${m.label} at ${m.x}`);
+  if (marks.length) parts.push(`events: ${marks.join(', ')}`);
+  return parts.join('. ');
 }
 
 export function ChartNode({ node }: { node: ComponentNode }) {

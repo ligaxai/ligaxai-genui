@@ -95,6 +95,12 @@ What your own components receive. See [Your own components](guides/your-componen
 
 What `onAction` receives: `{ surfaceId, sourceId, component, name, meaning, context }`.
 
+### `useLiveSurface(surfaceId, options?)`
+
+A surface that follows A2UI messages pushed by your server, without a new run:
+`{ definition, apply, connected, updates }`. Options: `initial` (a snapshot), `source` (an SSE URL),
+`catalog`, `onMessage`, `onErrors`. See [Live surfaces](guides/live-surfaces.md).
+
 ### Other React exports
 
 | Export                                                                                                                 | Use                                                                                      |
@@ -179,6 +185,11 @@ return new Response(toSseStream(createUiStream(fromModelStream(upstream))), {
   headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' },
 });
 ```
+
+### Live updates
+
+`liveValue(surfaceId, path, value)` and `liveComponents(surfaceId, components)` build A2UI messages;
+`encodeLive(message, id?)` writes one as an SSE event named `a2ui` (`LIVE_EVENT`).
 
 ### Other server exports
 

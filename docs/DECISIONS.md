@@ -268,3 +268,24 @@ Owner: "lets make it public also now with a securly" (2026-12-11).
 - **`useGenUiStream` owns a source's reading** (one per source, `useSyncExternalStore`, stopped a
   microtask after its last reader): reading in the effect broke under StrictMode, found building the
   BankingOS copilot.
+
+## 2026-12-17 — Extra catalogue, chart reference parts, live surfaces
+
+- **New components go into an opt-in `EXTRA_CATALOG`, not `LIGAX_CATALOG`.** Every turn pays for the
+  LigaX guidance, and these (approval, gantt, heatmap, fishbone, avatar, photo) matter to some
+  screens only. They are drawn by default and validated and mapped to A2UI like any built-in, but a
+  model learns them only when a host adds `extrasFor([...])` to its own catalogue. A platform that
+  builds guidance from its own library copy (LigaX's public API pins one) reaches them through the
+  host's inline catalogue today, which is why each extra spells its props out in `propRules`.
+  Rejected: adding them to `LIGAX_CATALOG` (over budget; after a platform upgrade its entry would
+  shadow the app's inline description) and `surfaceOnly` (no model could ever learn them).
+- **The always-on guidance budget moves from 4,200 to 4,400 characters** for the chart reference
+  parts and table row props, which are props on existing types and so must be in the signatures.
+- **The approval card never writes.** It calls the host's `onApproval`; the host records the
+  decision on its server and returns who and when. An agent's interrupt becomes the same card
+  (`approvalFromInterrupt`). This keeps SPEC §4's rule that no action writes to a connected system.
+- **Chart colours come from `--lgx-chart-*` tokens read at draw time.** ECharts cannot resolve
+  `var()`, so the renderer reads computed styles off the chart's element and passes literal colours;
+  the constants are the fallback and a test keeps them equal to the token files.
+- **Live surfaces are plain A2UI over SSE** (`useLiveSurface`, `encodeLive`): no new wire format,
+  overrides kept because the store is keyed by surface id and an override beats state.

@@ -76,8 +76,37 @@ export interface GenUiHost {
    * it itself (opened a page, say); otherwise it goes to the agent like an `ask`, through `onAsk`.
    */
   onAction?: (action: GenUiAction) => boolean | void;
+  /**
+   * A person's decision on an `approval` card (REQ-2026-12-17 R3.1). The host records it **on its
+   * server** — its own approval record, or an agent's interrupt answered with the server's key — and
+   * resolves with who decided and when, which the card shows at once. Reject (throw) to show the
+   * card's error and leave it pending. Absent: approval cards are read-only, with a reason.
+   */
+  onApproval?: (
+    decision: ApprovalDecision,
+  ) => Promise<ApprovalOutcome | void> | ApprovalOutcome | void;
   /** This turn's real helper agents, for `steps` with `source: "run"`. */
   activity?: RunActivity;
+}
+
+/** A decision on an `approval` card, as the host receives it. */
+export interface ApprovalDecision {
+  surfaceId: string;
+  /** The card's id in the view. */
+  sourceId: string;
+  /** The card's `ref`: the host's id for the approval or interrupt. */
+  ref?: string;
+  title: string;
+  decision: 'approve' | 'return';
+  /** Why it was returned (required for `return`). */
+  reason?: string;
+}
+
+/** What the host reports back once the decision is recorded. */
+export interface ApprovalOutcome {
+  status: 'approved' | 'returned';
+  by?: string;
+  at?: string;
 }
 
 /** An app component's action, as the host receives it. */
