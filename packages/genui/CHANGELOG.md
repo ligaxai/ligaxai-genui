@@ -9,6 +9,11 @@
   kind; chart colours themed by `--lgx-chart-*` tokens; table row selection and row buttons; and
   `useLiveSurface` / `encodeLive` for A2UI updates pushed over SSE without a new run.
 
+### Patch Changes
+
+- `A2uiSurfaceProcessor` turns a surface id into a slug in linear time. The old trim backtracked
+  quadratically on an id with a long run of dashes (CodeQL js/polynomial-redos).
+
 ## 0.1.1
 
 ### Patch Changes
