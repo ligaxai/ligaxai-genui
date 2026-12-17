@@ -201,14 +201,19 @@ jobs:
         with:
           name: npm-tarballs
           path: release-tarballs
-      # One tag per published package (`@ligaxai/genui@0.1.0`), as `changeset tag` would write.
+      # One tag per published package (`@ligaxai/genui@0.1.0`), as `changeset tag` would write. The
+      # existence check asks the remote: the checkout is shallow and has no tags, so a local check
+      # never saw one and a release that left a package unchanged failed pushing its existing tag
+      # (0.1.2: `@ligaxai/genui@0.1.1` was rejected and `@ligaxai/genui-react@0.1.2` never tagged).
       - name: Tag the release
         run: |
           node -e '
             const m = require("./release-tarballs/manifest.json");
             for (const { name, version } of m) console.log(`${name}@${version}`);
           ' | while read -r tag; do
-            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+              echo "$tag already exists"
+            else
               git tag "$tag" && git push origin "refs/tags/$tag"
             fi
           done
