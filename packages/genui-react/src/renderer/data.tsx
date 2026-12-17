@@ -118,6 +118,16 @@ export function TableNode({
   const filterable = node.props.filter ?? rows.length > 8;
   const sortable = node.props.sortable ?? true;
 
+  const rowKeys = (() => {
+    const counts = new Map<string, number>();
+    return shown.map((row, i) => {
+      const base = String(row[keyCol] ?? i);
+      const n = counts.get(base) ?? 0;
+      counts.set(base, n + 1);
+      return n === 0 ? base : `${base}#${n + 1}`;
+    });
+  })();
+
   return (
     <div className="min-w-0">
       {(node.props.title || filterable) && (
@@ -200,7 +210,9 @@ export function TableNode({
           </thead>
           <tbody>
             {shown.map((row, i) => {
-              const key = String(row[keyCol] ?? i);
+              // A repeated key value gets its occurrence number, so React keys and picks stay
+              // one per row (the parser warns about it when rows are picked or acted on).
+              const key = rowKeys[i]!;
               const rowLabel = String(row[keyCol] ?? `row ${i + 1}`);
               return (
                 <tr

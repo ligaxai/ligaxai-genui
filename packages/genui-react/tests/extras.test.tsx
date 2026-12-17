@@ -87,6 +87,24 @@ describe('approval', () => {
       }),
     );
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    // Focus follows the decision to the status, not to the page.
+    expect(document.activeElement).toBe(cardStatus());
+  });
+
+  test('a decision survives the card remounting', async () => {
+    const onApproval = vi.fn(async () => ({ status: 'approved' as const, by: 'Priya N.' }));
+    const view = (
+      <GenUiProvider catalog={catalog} scope="test" onApproval={onApproval}>
+        <GenUiSurface source={card()} complete />
+      </GenUiProvider>
+    );
+    const { unmount } = render(view);
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(cardStatus().textContent).toMatch(/Approved/));
+    unmount();
+    render(view);
+    expect(cardStatus().textContent).toMatch(/Approved · Priya N./);
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
   });
 
   test('Return asks for a reason by keyboard: focus moves in, Escape backs out, Ctrl+Enter sends', async () => {
@@ -154,6 +172,13 @@ describe('gantt', () => {
     expect(dated.pct(6)).toBe(25);
     expect(dated.pct('2026-12-18T18:00:00Z')).toBe(75);
     expect(dated.pct('not a time')).toBeNull();
+  });
+
+  test('hours quoted as strings stay hours, not dates', () => {
+    const scale = ganttScale({ rows: [{ label: 'A', bars: [{ start: '8', end: '16' }] }] });
+    expect(scale.dated).toBe(false);
+    expect(scale.pct('8')).toBe(0);
+    expect(scale.pct('16')).toBe(100);
   });
 
   test('each bar says its row, label, times and risk in words; compare shows a legend', () => {
@@ -323,6 +348,29 @@ describe('table rows', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Explain/ })[0]!);
     expect(onAsk.mock.calls[0]![1]).toBe('Why this order? (WO-2)');
     expect(onAsk.mock.calls[0]![0].values).toMatchObject({ row_id: 'WO-2', row_cost: 10 });
+  });
+
+  test('picked rows bound to a value the header never declared stay picked', () => {
+    const bound = JSON.parse(source.split('\n')[1]!);
+    draw(lines({ ...bound, bind: 'picked' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pick WO-2' }));
+    expect(screen.getByRole('checkbox', { name: 'Pick WO-2' })).toHaveProperty('checked', true);
+  });
+
+  test('a repeated key value still gives one pick per row', () => {
+    draw(
+      lines({
+        id: 'root',
+        t: 'table',
+        select: 'many',
+        cols: [{ key: 'shift', label: 'Shift' }],
+        rows: [{ shift: 'Day' }, { shift: 'Day' }],
+      }),
+    );
+    const boxes = screen.getAllByRole('checkbox', { name: 'Pick Day' });
+    fireEvent.click(boxes[0]!);
+    expect(boxes[0]).toHaveProperty('checked', true);
+    expect(boxes[1]).toHaveProperty('checked', false);
   });
 
   test('picking rows marks them selected, by row key', () => {
