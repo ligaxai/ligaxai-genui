@@ -209,6 +209,9 @@ describe('gantt', () => {
     ).toBeTruthy();
     expect(screen.getByText('Before')).toBeTruthy();
     expect(screen.getByText('OEM North call-off')).toBeTruthy();
+    // Wider than a phone: the scroll box is a named region a keyboard can focus (axe: scrollable-region-focusable).
+    const box = screen.getByRole('region', { name: 'Recovery plan (scrolls sideways)' });
+    expect(box.getAttribute('tabindex')).toBe('0');
   });
 });
 
@@ -237,6 +240,8 @@ describe('heatmap', () => {
     expect(screen.getByRole('columnheader', { name: 'W2' })).toBeTruthy();
     expect(screen.getByTitle('Press 1 · W2: 6')).toBeTruthy();
     expect(screen.getByTitle('Robot 4 · W2: No data')).toBeTruthy();
+    const box = screen.getByRole('region', { name: 'Alerts by week (scrolls sideways)' });
+    expect(box.getAttribute('tabindex')).toBe('0');
   });
 });
 

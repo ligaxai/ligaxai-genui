@@ -463,7 +463,13 @@ export function GanttNode({ node }: P<GanttProps>) {
           )}
         </div>
       )}
-      <div className="overflow-x-auto rounded-xl border border-border">
+      {/* Wider than a phone: the box scrolls sideways, and is focusable so a keyboard can scroll it. */}
+      <div
+        className="overflow-x-auto rounded-xl border border-border"
+        tabIndex={0}
+        role="region"
+        aria-label={`${props.title ? text(props.title) : 'Schedule'} (scrolls sideways)`}
+      >
         <div
           className="min-w-[520px]"
           role="table"
@@ -619,7 +625,12 @@ export function HeatmapNode({ node }: P<HeatmapProps>) {
       {props.title && (
         <p className="mb-2 text-sm font-semibold text-foreground">{text(props.title)}</p>
       )}
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div
+        className="overflow-x-auto rounded-xl border border-border"
+        tabIndex={0}
+        role="region"
+        aria-label={`${props.title ? text(props.title) : 'Heatmap'} (scrolls sideways)`}
+      >
         <table className="w-full border-separate border-spacing-0.5 p-1 text-caption">
           {props.title && <caption className="sr-only">{text(props.title)}</caption>}
           <thead>
