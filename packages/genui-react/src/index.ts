@@ -67,6 +67,7 @@ export {
 } from './renderer/extras.js';
 export { BASIC_ICONS, BASIC_RENDERERS } from './basic-renderers.js';
 export { customRenderers, type GenUiComponentProps, type GenUiComponents } from './custom.js';
+export { useLiveSurface, type LiveSurface, type LiveSurfaceOptions } from './live.js';
 export {
   useGenUiAction,
   useGenUiStream,
