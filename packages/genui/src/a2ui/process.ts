@@ -74,12 +74,21 @@ interface SurfaceState {
 
 /** Our surface ids are kebab-case; an A2UI id may be anything. */
 function surfaceSlug(id: string): string {
-  let slug = id
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  let slug = trimDashes(id.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
   if (!/^[a-z]/.test(slug)) slug = `s-${slug}`;
-  return slug.slice(0, 48).replace(/-+$/, '') || 'surface';
+  return trimDashes(slug.slice(0, 48)) || 'surface';
+}
+
+/**
+ * Strips leading and trailing dashes in one pass. Not `/-+$/`: the id comes from the stream, and that
+ * pattern backtracks quadratically on a long run of dashes (CodeQL js/polynomial-redos).
+ */
+function trimDashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '-') start++;
+  while (end > start && value[end - 1] === '-') end--;
+  return value.slice(start, end);
 }
 
 const COMPONENT_ID = /^[A-Za-z][A-Za-z0-9_-]{0,47}$/;

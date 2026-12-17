@@ -254,6 +254,30 @@ describe('processing A2UI from any agent', () => {
     });
   });
 
+  test('any surface id becomes a kebab-case id, quickly even when hostile', () => {
+    const slugOf = (surfaceId: string) => {
+      const processor = new A2uiSurfaceProcessor({ catalogs: [] });
+      processor.applyAll([
+        { version: '1.0', createSurface: { surfaceId, catalogId: BASIC_CATALOG_ID } },
+        {
+          version: '1.0',
+          updateComponents: {
+            surfaceId,
+            components: [{ id: 'root', component: 'Text', text: 'Hi' }],
+          },
+        },
+      ]);
+      return processor.surface(surfaceId)!.definition.id;
+    };
+    expect(slugOf('--Weird id!!--')).toBe('weird-id');
+    expect(slugOf('9 lives')).toBe('s-9-lives');
+    expect(slugOf(`a${'b'.repeat(60)}`)).toHaveLength(48);
+    // A long run of dashes used to backtrack quadratically (CodeQL js/polynomial-redos).
+    const started = performance.now();
+    expect(slugOf(`${'-'.repeat(50_000)}x${'-'.repeat(50_000)}!`)).toBe('x');
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   test('a list template draws one copy per item, reading its own item', () => {
     const processor = new A2uiSurfaceProcessor({ catalogs: [] });
     processor.applyAll([
