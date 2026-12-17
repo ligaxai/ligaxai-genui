@@ -255,6 +255,81 @@ describe('waterfall', () => {
   });
 });
 
+describe('waterfall below zero', () => {
+  test('a bridge that crosses zero stacks on a negative base', () => {
+    const bars = waterfallBars([10, -15, 3, null]);
+    expect(bars.base).toEqual([null, -5, -5, null]);
+    expect(bars.ends).toEqual([10, -5, -2, -2]);
+    const option = chartOption(
+      {
+        kind: 'waterfall',
+        x: ['a', 'b', 'c', 'd'],
+        series: [{ data: [10, -15, 3, null] }],
+      } as never,
+      theme,
+    );
+    // 'samesign' (the ECharts default) would start the +3 bar at zero instead of on -5.
+    expect(
+      (option.series as Record<string, unknown>[]).every((s) => s.stackStrategy === 'all'),
+    ).toBe(true);
+  });
+
+  test('zones, limits and events are drawn on a waterfall too', () => {
+    const option = chartOption(
+      {
+        kind: 'waterfall',
+        x: ['Plan', 'Stops', 'Good'],
+        series: [{ data: [10, -2, null] }],
+        lines: [{ y: 9, label: 'Target' }],
+      } as never,
+      theme,
+    );
+    const total = (option.series as Record<string, unknown>[])[1]!;
+    expect(total.markLine).toBeTruthy();
+  });
+});
+
+describe('table selection state', () => {
+  test('picked rows bound to an undeclared value start as an empty list', () => {
+    const def = parseSurface(
+      view([
+        {
+          id: 'root',
+          t: 'table',
+          rowKey: 'id',
+          select: 'many',
+          bind: 'picked',
+          cols: [{ key: 'id', label: 'Id' }],
+          rows: [{ id: 'A' }, { id: 'B' }],
+        },
+      ]),
+    );
+    expect(def.issues).toEqual([]);
+    expect(def.state.picked).toEqual([]);
+  });
+
+  test('a bound value that is not a list, and a repeated key column, are warned about', () => {
+    const def = parseSurface(
+      [
+        { v: 1, id: 't', state: { picked: '' } },
+        {
+          id: 'root',
+          t: 'table',
+          select: 'one',
+          bind: 'picked',
+          cols: [{ key: 'shift', label: 'Shift' }],
+          rows: [{ shift: 'Day' }, { shift: 'Day' }],
+        },
+      ]
+        .map((line) => JSON.stringify(line))
+        .join('\n'),
+    );
+    const words = def.issues.map((i) => i.message).join(' | ');
+    expect(words).toMatch(/must start as a list/);
+    expect(words).toMatch(/"shift" repeats/);
+  });
+});
+
 describe('table rows', () => {
   test('row actions and selection parse, and survive A2UI', () => {
     const original = parseSurface(

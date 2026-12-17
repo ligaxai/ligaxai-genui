@@ -80,8 +80,9 @@ export function waterfallBars(values: readonly (number | string | null)[]): {
       total.push(running);
     } else {
       const next = running + value;
-      // A step that crosses zero still draws from the lower end; the base is never negative here
-      // because ECharts stacks a negative base below the axis rather than under the bar.
+      // Each step's bar sits on an invisible base at the lower end of the step. The base is negative
+      // whenever the running total is, so the series stack with `stackStrategy: 'all'`: ECharts'
+      // default ('samesign') would start a positive bar at zero instead of on a negative base.
       base.push(Math.min(running, next));
       up.push(value > 0 ? value : null);
       down.push(value < 0 ? -value : null);
@@ -230,6 +231,7 @@ export function chartOption(
       name,
       type: 'bar',
       stack: 'waterfall',
+      stackStrategy: 'all',
       data,
       itemStyle: { color, borderRadius: 3 },
       barMaxWidth: 44,
@@ -260,13 +262,19 @@ export function chartOption(
           name: 'base',
           type: 'bar',
           stack: 'waterfall',
+          stackStrategy: 'all',
           data: steps.base,
           itemStyle: { color: 'transparent' },
           emphasis: { disabled: true },
           tooltip: { show: false },
           silent: true,
         },
-        bar('Total', steps.total, theme.palette[0] ?? DEFAULT_TONES.brand),
+        {
+          ...bar('Total', steps.total, theme.palette[0] ?? DEFAULT_TONES.brand),
+          // Zones, limits and events sit on the Total series, as they sit on the first series of
+          // an axis chart; markers pin at the highest running total.
+          ...referenceOverlays(spec, theme, lookup, false, Math.max(0, ...steps.ends)),
+        },
         bar('Increase', steps.up, toneColour('success', theme, lookup)),
         bar('Decrease', steps.down, toneColour('danger', theme, lookup)),
       ],

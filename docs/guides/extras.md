@@ -77,6 +77,8 @@ your server records the decision. Resolve with who decided and when; the card sh
 >
 ```
 
+- Make the endpoint idempotent per `ref`: two tabs, or a retry after a dropped reply, can send the
+  same decision twice.
 - Throw to keep the card pending with your message (an approver over their limit, say).
 - `canAct: false` shows the card read-only, naming the approver, for someone who may not decide.
 - Keyboard: Return opens a reason box that takes focus; Escape cancels; Ctrl/⌘+Enter sends.

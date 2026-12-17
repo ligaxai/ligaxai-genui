@@ -73,10 +73,33 @@ const STATUS_LOOK: Record<
  * opens a reason box that takes focus, Escape cancels, Ctrl/⌘+Enter sends.
  */
 export function ApprovalNode({ node }: P<ApprovalProps>) {
-  const { def, host } = useSurface();
+  const { def, host, runtime, dispatch } = useSurface();
   const { value, text } = useResolvers();
   const props = node.props;
-  const [outcome, setOutcome] = React.useState<ApprovalOutcome | null>(null);
+  // What this card decided is kept in the surface's saved view state, not in the component, so a
+  // reload, a scrolled-away message or the live-to-stored swap never offers the buttons again. It is
+  // tied to the revision it was made on: a new revision (the server's record moved on) replaces it.
+  const outcomeKey = `approval:${node.id}`;
+  const revision = `${props.status ?? 'pending'}|${props.by ?? ''}|${props.at ?? ''}`;
+  const saved = runtime.ui[outcomeKey];
+  const outcome: ApprovalOutcome | null =
+    Array.isArray(saved) &&
+    saved[3] === revision &&
+    (saved[0] === 'approved' || saved[0] === 'returned')
+      ? {
+          status: saved[0],
+          ...(saved[1] ? { by: String(saved[1]) } : {}),
+          ...(saved[2] ? { at: String(saved[2]) } : {}),
+        }
+      : null;
+  const setOutcome = (next: ApprovalOutcome) =>
+    dispatch({
+      type: 'ui',
+      key: outcomeKey,
+      value: [next.status, next.by ?? '', next.at ?? '', revision],
+    });
+  const statusRef = React.useRef<HTMLParagraphElement | null>(null);
+  const focusStatus = React.useRef(false);
   const [returning, setReturning] = React.useState(false);
   const [reason, setReason] = React.useState('');
   const [busy, setBusy] = React.useState<'approve' | 'return' | null>(null);
@@ -85,8 +108,6 @@ export function ApprovalNode({ node }: P<ApprovalProps>) {
   const returnButton = React.useRef<HTMLButtonElement | null>(null);
   const reasonId = React.useId();
 
-  // A new revision of the card (the server's record moved on) replaces what this card decided.
-  React.useEffect(() => setOutcome(null), [props.status, props.by, props.at]);
   // Focus follows the reason box in and, on cancel, back to Return (which remounts as the box closes).
   const restoreFocus = React.useRef(false);
   React.useEffect(() => {
@@ -102,6 +123,12 @@ export function ApprovalNode({ node }: P<ApprovalProps>) {
   };
 
   const status: ApprovalStatus = outcome?.status ?? props.status ?? 'pending';
+  React.useEffect(() => {
+    if (focusStatus.current && status !== 'pending') {
+      focusStatus.current = false;
+      statusRef.current?.focus();
+    }
+  }, [status]);
   const look = STATUS_LOOK[status];
   const by = outcome?.by ?? props.by;
   const at = outcome?.at ?? props.at;
@@ -129,6 +156,9 @@ export function ApprovalNode({ node }: P<ApprovalProps>) {
         decision,
         ...(decision === 'return' ? { reason: reason.trim() } : {}),
       });
+      // The buttons unmount with the decision; focus moves to the status so a keyboard user keeps
+      // their place.
+      focusStatus.current = true;
       setOutcome(result ?? { status: decision === 'approve' ? 'approved' : 'returned' });
       setReturning(false);
     } catch (cause) {
@@ -191,10 +221,12 @@ export function ApprovalNode({ node }: P<ApprovalProps>) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <p
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-medium',
+            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
             TONE_SOFT[look.tone],
           )}
           role="status"
+          ref={statusRef}
+          tabIndex={-1}
         >
           <look.Icon className="size-3.5" aria-hidden />
           {look.word}
@@ -329,6 +361,8 @@ interface GanttProps {
 
 const HOUR = 3_600_000;
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
+
 /**
  * Schedule times on one axis. ISO strings are dates; numbers are hours — after `start` when the
  * schedule is dated, or plain hours when nothing is. Unparseable values become `null` and their bar is
@@ -341,22 +375,19 @@ export function ganttScale(props: Pick<GanttProps, 'rows' | 'start' | 'end' | 'm
     ...(props.start !== undefined ? [props.start] : []),
     ...(props.end !== undefined ? [props.end] : []),
   ];
-  const dated = all.some((v) => typeof v === 'string' && !Number.isNaN(Date.parse(v)));
+  // Only an ISO-looking string is a date: engines read "8" as a date in 2001, and a model may quote hours.
+  const isDate = (v: When): v is string =>
+    typeof v === 'string' && ISO_DATE.test(v) && !Number.isNaN(Date.parse(v));
+  const dated = all.some(isDate);
   const origin =
-    dated && typeof props.start === 'string' && !Number.isNaN(Date.parse(props.start))
+    props.start !== undefined && isDate(props.start)
       ? Date.parse(props.start)
       : dated
-        ? Math.min(
-            ...all
-              .filter((v): v is string => typeof v === 'string')
-              .map((v) => Date.parse(v))
-              .filter((v) => !Number.isNaN(v)),
-          )
+        ? Math.min(...all.filter(isDate).map((v) => Date.parse(v)))
         : 0;
   const at = (v: When): number | null => {
     if (typeof v === 'number') return dated ? origin + v * HOUR : v;
-    const parsed = Date.parse(v);
-    if (!Number.isNaN(parsed)) return parsed;
+    if (isDate(v)) return Date.parse(v);
     const n = Number(v);
     return Number.isFinite(n) ? (dated ? origin + n * HOUR : n) : null;
   };
@@ -562,7 +593,7 @@ interface HeatmapProps {
   max?: number;
 }
 
-/** A value's share of the scale → a cell fill strength (10–85%), and whether its text needs to be light. */
+/** A value's share of the scale → a cell fill strength (10–85%), and whether its text turns light in dark mode. */
 export function heatCell(
   value: number | null,
   max: number,
@@ -628,7 +659,10 @@ export function HeatmapNode({ node }: P<HeatmapProps>) {
                       className={cn(
                         'h-8 min-w-8 rounded-[4px] text-center tabular-nums',
                         !cell && 'bg-muted text-muted-foreground',
-                        cell && (cell.light ? 'text-white' : 'text-foreground'),
+                        // Light text only in dark mode: on a white card even the strongest fill stays light
+                        // enough that white numbers fall below 4.5:1.
+                        cell &&
+                          (cell.light ? 'text-foreground dark:text-white' : 'text-foreground'),
                       )}
                       style={
                         cell

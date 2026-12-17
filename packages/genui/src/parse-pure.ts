@@ -949,6 +949,40 @@ export class SurfaceParser {
     ) {
       d.state[props.bind] = defaultFor(entry, props);
     }
+    // A table's picked rows kept in a value the header never declared start as an empty list; a
+    // declared value that is not a list could never hold the picked keys, so say so.
+    if (type === 'table' && props.select && typeof props.bind === 'string') {
+      if (!(props.bind in d.state) && !(props.bind in d.derive)) d.state[props.bind] = [];
+      else if (props.bind in d.state && !Array.isArray(d.state[props.bind]))
+        this.issue(
+          d,
+          'warning',
+          `table "${id}": picked rows go to "${props.bind}", which must start as a list ([])`,
+          id,
+        );
+    }
+    // A table whose rows are picked or acted on is told apart by its key column; a repeated value
+    // there makes two rows look like one.
+    if (type === 'table' && (props.select || props.rowActions) && Array.isArray(props.rows)) {
+      const cols = props.cols as { key?: unknown }[] | undefined;
+      const keyCol = typeof props.rowKey === 'string' ? props.rowKey : cols?.[0]?.key;
+      if (typeof keyCol === 'string') {
+        const seen = new Set<string>();
+        const repeated = (props.rows as Record<string, unknown>[]).some((row) => {
+          const k = String(row?.[keyCol] ?? '');
+          if (seen.has(k)) return true;
+          seen.add(k);
+          return false;
+        });
+        if (repeated)
+          this.issue(
+            d,
+            'warning',
+            `table "${id}": "${keyCol}" repeats, so rows cannot be told apart; set rowKey to a unique column`,
+            id,
+          );
+      }
+    }
     // A simulator's chosen case kept in a value the header never declared starts on the first case.
     if (
       type === 'flow' &&
