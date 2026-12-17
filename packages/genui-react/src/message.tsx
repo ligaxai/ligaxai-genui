@@ -40,7 +40,7 @@ export function GenUiMessage({
 }) {
   const parts = React.useMemo(() => messageParts(text), [text]);
   return (
-    <div className={className ?? 'lgx-message min-w-0 space-y-3'}>
+    <div data-lgx-ui="" className={className ?? 'lgx-message min-w-0 space-y-3'}>
       {parts.map((part, i) =>
         part.kind === 'markdown' ? (
           <Markdown key={`md-${i}`} text={part.text} />

@@ -23,9 +23,17 @@ What it contains, and what it leaves alone:
   never reads or changes your app's `--background`, `--ring`, `--shadow-…` or any other variable,
   including those of shadcn/ui components. (Before 0.1.1, `--background` and `--ring` were also set
   on every `[data-slot]` element, which recoloured shadcn/ui components.)
+- **Its classes only work inside a view.** It is built with Tailwind, so it contains classes with
+  the same names as yours (`flex`, `hidden`, `grid-cols-2`). Each one applies only inside an element
+  marked `data-lgx-ui`, which the library puts on every answer, every view and every menu it opens,
+  so your page's own `grid-cols-2 md:grid-cols-3` or `hidden md:flex` keeps working. (Before 0.1.2
+  they applied everywhere, and because this file loads after your CSS, `md:` and `lg:` variants on
+  your page lost to them.)
 
-Your own components (registered with `defineCatalog`) are drawn **headless**: this stylesheet does
-not style them at all.
+Your own components (registered with `defineCatalog`) are drawn **headless**: this stylesheet adds
+no look of its own to them. They sit inside a view, though, so a Tailwind class they share with the
+library gets the library's copy. Both are Tailwind's standard classes, so this changes nothing
+unless your Tailwind theme changes a standard value.
 
 ## If views lose their spacing
 
