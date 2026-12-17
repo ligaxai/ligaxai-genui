@@ -123,6 +123,16 @@
   --lgx-chart-4: #fbbf24;
   --lgx-chart-5: #f472b6;
   --lgx-chart-6: #baed3f;
+  --lgx-chart-7: #ff6b5b;
+  --lgx-chart-8: #94b7fe;
+  --lgx-chart-text: rgba(229, 231, 235, 0.85);
+  --lgx-chart-grid: rgba(255, 255, 255, 0.1);
+  --lgx-chart-tone-neutral: #94a3b8;
+  --lgx-chart-tone-info: #38bdf8;
+  --lgx-chart-tone-success: #4ade80;
+  --lgx-chart-tone-warning: #fbbf24;
+  --lgx-chart-tone-danger: #f87171;
+  --lgx-chart-tone-brand: #6e8bff;
 
   /* v4 metric spectrum, dark: brighter fills, light text steps (all ≥7:1 on surface-1). */
   --lgx-metric-activity: #6b8bff;

@@ -317,6 +317,9 @@ Props are checked before your component draws, and only declared actions can fir
 [The full guide](docs/guides/your-components.md) covers sending the catalogue to the model, reusing
 components you already have, and handling actions in your app.
 
+More: [approvals, schedules and more](docs/guides/extras.md) (opt-in components, chart zones and
+themes, table rows) and [live surfaces](docs/guides/live-surfaces.md) (views that follow your data).
+
 ## Documentation
 
 | Guide                                                     | What it covers                                                           |

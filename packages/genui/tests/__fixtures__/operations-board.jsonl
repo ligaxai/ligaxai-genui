@@ -1,0 +1,5 @@
+{"v":1,"id":"ops-board","title":"Line health","state":{"limit":4.5}}
+{"id":"root","t":"stack","c":["trend","bridge","queue"]}
+{"id":"trend","t":"chart","kind":"line","title":"Vibration, last 7 days","x":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"series":[{"name":"RMS mm/s","data":[2.1,2.4,2.9,3.6,4.2,4.8,5.1]}],"bands":[{"from":0,"to":2.3,"label":"A","tone":"success"},{"from":2.3,"to":4.5,"label":"B","tone":"info"},{"from":4.5,"to":7.1,"label":"C","tone":"warning"}],"lines":[{"y":"=limit","label":"Alarm"}],"marks":[{"x":"Wed","label":"Service skipped"}]}
+{"id":"bridge","t":"chart","kind":"waterfall","title":"Where the week went","x":["Planned","Breakdowns","Changeovers","Minor stops","Scrap","Good output"],"series":[{"data":[120,-14,-9,-6,-3,null]}],"fmt":"num"}
+{"id":"queue","t":"table","title":"Waiting for a decision","rowKey":"id","select":"many","bind":"picked","cols":[{"key":"id","label":"Order"},{"key":"asset","label":"Machine"},{"key":"cost","label":"Cost","fmt":"usd"}],"rows":[{"id":"WO-1","asset":"Press 1","cost":9600},{"id":"WO-2","asset":"Robot 4","cost":21000}],"rowActions":[{"label":"Explain","do":"ask","prompt":"Why is this order needed?"}]}

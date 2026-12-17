@@ -24,11 +24,13 @@ import {
   stepsTimeline,
   timeForPlayedCount,
   type ComponentNode,
+  type ActionSpec,
   type StepBinding,
   type Value,
 } from '@ligaxai/genui';
 import { cn } from '../ui/utils';
 
+import { ActionButton } from './actions';
 import { TONE_SOFT, TONE_TEXT, useResolvers, useSurface } from './context';
 import { useClockTime, useViewClock } from './flow';
 
@@ -51,12 +53,33 @@ export function TableNode({
   title?: string;
   sortable?: boolean;
   filter?: boolean;
+  rowKey?: string;
+  select?: 'one' | 'many';
+  bind?: string;
+  rowActions?: ActionSpec[];
 }>) {
   const { value, text } = useResolvers();
-  const { host } = useSurface();
+  const { host, values, runtime, dispatch } = useSurface();
   const [sort, setSort] = React.useState<{ key: string; dir: 1 | -1 } | null>(null);
   const [query, setQuery] = React.useState('');
-  const { cols, rows } = node.props;
+  const { cols, rows, rowActions, select } = node.props;
+  // A row's identity survives sorting and filtering (REQ-2026-12-17 R3.7): its `rowKey` column.
+  const keyCol = node.props.rowKey ?? cols[0]?.key;
+  const selectionKey = node.props.bind ?? `table:${node.id}:selected`;
+  const selectedRaw = node.props.bind ? values[node.props.bind] : runtime.ui[selectionKey];
+  const selected = new Set(
+    Array.isArray(selectedRaw) ? selectedRaw.map(String) : selectedRaw ? [String(selectedRaw)] : [],
+  );
+  const setSelected = (next: string[]) => {
+    if (node.props.bind) dispatch({ type: 'set', key: node.props.bind, value: next });
+    else dispatch({ type: 'ui', key: selectionKey, value: next });
+  };
+  const toggle = (key: string) => {
+    if (select === 'one') setSelected(selected.has(key) ? [] : [key]);
+    else
+      setSelected(selected.has(key) ? [...selected].filter((k) => k !== key) : [...selected, key]);
+  };
+  const extraCols = (select ? 1 : 0) + (rowActions?.length ? 1 : 0);
 
   const resolved = React.useMemo(
     () =>
@@ -95,6 +118,16 @@ export function TableNode({
   const filterable = node.props.filter ?? rows.length > 8;
   const sortable = node.props.sortable ?? true;
 
+  const rowKeys = (() => {
+    const counts = new Map<string, number>();
+    return shown.map((row, i) => {
+      const base = String(row[keyCol] ?? i);
+      const n = counts.get(base) ?? 0;
+      counts.set(base, n + 1);
+      return n === 0 ? base : `${base}#${n + 1}`;
+    });
+  })();
+
   return (
     <div className="min-w-0">
       {(node.props.title || filterable) && (
@@ -123,6 +156,11 @@ export function TableNode({
         <table className="w-full border-collapse text-body-sm">
           <thead className="sticky top-0 z-1 bg-muted">
             <tr>
+              {select && (
+                <th scope="col" className="w-10 px-3 py-2">
+                  <span className="sr-only">{select === 'one' ? 'Pick one row' : 'Pick rows'}</span>
+                </th>
+              )}
               {cols.map((col) => {
                 const active = sort?.key === col.key;
                 const Icon = !active ? ChevronsUpDown : sort.dir === 1 ? ArrowUp : ArrowDown;
@@ -163,40 +201,84 @@ export function TableNode({
                   </th>
                 );
               })}
+              {rowActions && rowActions.length > 0 && (
+                <th scope="col" className="px-3 py-2">
+                  <span className="sr-only">Actions</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
-            {shown.map((row, i) => (
-              <tr key={i} className="border-t border-border">
-                {cols.map((col) => {
-                  const cell = row[col.key];
-                  return (
-                    <td
-                      key={col.key}
-                      className={cn(
-                        'px-3 py-2 text-foreground',
-                        typeof cell === 'number' && 'tabular-nums',
-                        col.align === 'right' ||
-                          (col.align === undefined && typeof cell === 'number')
-                          ? 'text-right'
-                          : col.align === 'center'
-                            ? 'text-center'
-                            : 'text-left',
-                      )}
-                    >
-                      {cell === undefined
-                        ? '—'
-                        : typeof cell === 'string' && !col.fmt
-                          ? cell
-                          : formatValue(cell, col.fmt, host.locale)}
+            {shown.map((row, i) => {
+              // A repeated key value gets its occurrence number, so React keys and picks stay
+              // one per row (the parser warns about it when rows are picked or acted on).
+              const key = rowKeys[i]!;
+              const rowLabel = String(row[keyCol] ?? `row ${i + 1}`);
+              return (
+                <tr
+                  key={key}
+                  className={cn('border-t border-border', selected.has(key) && 'bg-primary/6')}
+                  aria-selected={select ? selected.has(key) : undefined}
+                >
+                  {select && (
+                    <td className="px-3 py-2">
+                      <input
+                        type={select === 'one' ? 'radio' : 'checkbox'}
+                        name={select === 'one' ? `${node.id}-pick` : undefined}
+                        checked={selected.has(key)}
+                        onChange={() => toggle(key)}
+                        aria-label={`Pick ${rowLabel}`}
+                        className="size-4 accent-primary pointer-coarse:size-6"
+                      />
                     </td>
-                  );
-                })}
-              </tr>
-            ))}
+                  )}
+                  {cols.map((col) => {
+                    const cell = row[col.key];
+                    return (
+                      <td
+                        key={col.key}
+                        className={cn(
+                          'px-3 py-2 text-foreground',
+                          typeof cell === 'number' && 'tabular-nums',
+                          col.align === 'right' ||
+                            (col.align === undefined && typeof cell === 'number')
+                            ? 'text-right'
+                            : col.align === 'center'
+                              ? 'text-center'
+                              : 'text-left',
+                        )}
+                      >
+                        {cell === undefined
+                          ? '—'
+                          : typeof cell === 'string' && !col.fmt
+                            ? cell
+                            : formatValue(cell, col.fmt, host.locale)}
+                      </td>
+                    );
+                  })}
+                  {rowActions && rowActions.length > 0 && (
+                    <td className="px-2 py-1.5 text-right">
+                      <span className="inline-flex flex-wrap justify-end gap-1">
+                        {rowActions.map((action, a) => (
+                          <ActionButton
+                            key={a}
+                            action={action}
+                            sourceId={node.id}
+                            row={{ values: rowValues(row), label: rowLabel }}
+                          />
+                        ))}
+                      </span>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={cols.length} className="px-3 py-6 text-center text-muted-foreground">
+                <td
+                  colSpan={cols.length + extraCols}
+                  className="px-3 py-6 text-center text-muted-foreground"
+                >
                   No rows match.
                 </td>
               </tr>
@@ -206,6 +288,16 @@ export function TableNode({
       </div>
     </div>
   );
+}
+
+/** A row's values with keys a state name allows (`row_<key>`), so an `ask` can carry them. */
+function rowValues(row: Record<string, Value | undefined>): Record<string, Value> {
+  const out: Record<string, Value> = {};
+  for (const [key, cell] of Object.entries(row)) {
+    const name = `row_${key.replace(/[^A-Za-z0-9_]/g, '_')}`.slice(0, 40);
+    if (cell !== undefined) out[name] = cell;
+  }
+  return out;
 }
 
 // ── timeline

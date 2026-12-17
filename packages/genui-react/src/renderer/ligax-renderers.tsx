@@ -3,6 +3,14 @@
 import { ActionsNode } from './actions';
 import { ChartNode } from './chart';
 import { BadgeNode, Callout, Heading, Kv, Md, ProgressNode, Stat, Stats } from './content';
+import {
+  ApprovalNode,
+  AvatarNode,
+  FishboneNode,
+  GanttNode,
+  HeatmapNode,
+  PhotoNode,
+} from './extras';
 import { ChecklistNode, CompareNode, StepsNode, TableNode, TimelineNode } from './data';
 import { FlowNode } from './flow';
 import {
@@ -58,4 +66,17 @@ export const LIGAX_RENDERERS: Readonly<Record<string, NodeRenderer>> = {
   date: DateNode as NodeRenderer,
   presets: PresetsNode as NodeRenderer,
   actions: ActionsNode as NodeRenderer,
+};
+
+/**
+ * The extra catalogue's types (`EXTRA_CATALOG`). Drawn by default, so a host that opts a model into
+ * one of them (`extrasFor`) needs no renderer of its own; a test keeps these equal to the catalogue.
+ */
+export const EXTRA_RENDERERS: Readonly<Record<string, NodeRenderer>> = {
+  approval: ApprovalNode as NodeRenderer,
+  gantt: GanttNode as NodeRenderer,
+  heatmap: HeatmapNode as NodeRenderer,
+  fishbone: FishboneNode as NodeRenderer,
+  avatar: AvatarNode as NodeRenderer,
+  photo: PhotoNode as NodeRenderer,
 };

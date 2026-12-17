@@ -133,7 +133,11 @@ function componentSchema(entry: CatalogEntry): Record<string, unknown> {
     } else if (key === 'bind') {
       wire = entry.input ? 'value' : 'bind';
       definition = { $ref: `${COMMON}DataBinding` };
-    } else if (key === 'items' && entry.type === 'actions') definition = BUTTONS;
+    } else if (
+      (key === 'items' && entry.type === 'actions') ||
+      (key === 'rowActions' && entry.type === 'table')
+    )
+      definition = BUTTONS;
     else if (key === 'tabs' && entry.container === 'tabs')
       definition = {
         type: 'array',

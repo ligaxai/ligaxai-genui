@@ -8,7 +8,7 @@
  * surface — an amortization curve that follows a slider — resolved before the option is built.
  */
 
-import { CHART_KINDS, chartSchema, seriesPerCategory, type ChartSpec } from './catalog';
+import { CHART_KINDS, TONES, chartSchema, seriesPerCategory, type ChartSpec } from './catalog';
 import type { Value } from './expr/ast';
 import { tryEvaluate, type Lookup } from './expr/evaluate';
 import { formatValue } from './format';
@@ -21,6 +21,77 @@ export interface ChartTheme {
   text: string;
   /** Grid and axis lines. */
   line: string;
+  /**
+   * Colours for reference bands, threshold lines and event markers, by tone. Optional so a host that
+   * built a theme before these existed keeps working; a missing tone falls back to `DEFAULT_TONES`.
+   */
+  tones?: Partial<Record<(typeof TONES)[number], string>>;
+}
+
+/**
+ * Fallback tone colours, ≥3:1 on white as a graphic mark. A host passes its own (the renderer reads
+ * the `--lgx-chart-tone-*` tokens), so these only show in a bare `chartOption` call.
+ */
+export const DEFAULT_TONES: Record<(typeof TONES)[number], string> = {
+  neutral: '#64748b',
+  info: '#0284c7',
+  success: '#16a34a',
+  warning: '#d97706',
+  danger: '#dc2626',
+  brand: '#316bfe',
+};
+
+/** A tone or a `=` expression choosing one → a colour. */
+function toneColour(raw: unknown, theme: ChartTheme, lookup: Lookup): string {
+  let name = raw;
+  if (typeof raw === 'string' && raw.startsWith('='))
+    name = tryEvaluate(raw.slice(1), lookup).value;
+  const tone = (TONES as readonly unknown[]).includes(name)
+    ? (name as (typeof TONES)[number])
+    : 'neutral';
+  return theme.tones?.[tone] ?? DEFAULT_TONES[tone];
+}
+
+/**
+ * A waterfall's steps → an invisible base and the visible bar of each step. The first value is the
+ * starting bar, each number after it a change, and a `null` a total bar (the running total, from 0).
+ * Rising and falling steps are separate series so each takes its own colour and legend word.
+ */
+export function waterfallBars(values: readonly (number | string | null)[]): {
+  base: (number | null)[];
+  up: (number | null)[];
+  down: (number | null)[];
+  total: (number | null)[];
+  ends: number[];
+} {
+  const base: (number | null)[] = [];
+  const up: (number | null)[] = [];
+  const down: (number | null)[] = [];
+  const total: (number | null)[] = [];
+  const ends: number[] = [];
+  let running = 0;
+  values.forEach((raw, i) => {
+    const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+    if (i === 0 || value === null) {
+      if (i === 0 && value !== null) running = value;
+      base.push(null);
+      up.push(null);
+      down.push(null);
+      total.push(running);
+    } else {
+      const next = running + value;
+      // Each step's bar sits on an invisible base at the lower end of the step. The base is negative
+      // whenever the running total is, so the series stack with `stackStrategy: 'all'`: ECharts'
+      // default ('samesign') would start a positive bar at zero instead of on a negative base.
+      base.push(Math.min(running, next));
+      up.push(value > 0 ? value : null);
+      down.push(value < 0 ? -value : null);
+      total.push(null);
+      running = next;
+    }
+    ends.push(running);
+  });
+  return { base, up, down, total, ends };
 }
 
 const MAX_POINTS = 2000;
@@ -154,6 +225,62 @@ export function chartOption(
     };
   }
 
+  if (spec.kind === 'waterfall') {
+    const steps = waterfallBars(series[0]?.data ?? []);
+    const bar = (name: string, data: (number | null)[], color: string) => ({
+      name,
+      type: 'bar',
+      stack: 'waterfall',
+      stackStrategy: 'all',
+      data,
+      itemStyle: { color, borderRadius: 3 },
+      barMaxWidth: 44,
+    });
+    return {
+      ...common,
+      legend: undefined,
+      tooltip: {
+        trigger: 'axis',
+        renderMode: 'richText',
+        // Only the step's own bar is named; the base is scaffolding.
+        valueFormatter: format,
+      },
+      grid: { left: 8, right: 16, top: spec.title ? 36 : 16, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'category',
+        data: x.map((v) => String(v)),
+        axisLabel: { color: theme.text, interval: 0, hideOverlap: true },
+        axisLine: { lineStyle: { color: theme.line } },
+      },
+      yAxis: {
+        type: 'value',
+        axisLabel: { color: theme.text, formatter: axisFormat },
+        splitLine: { lineStyle: { color: theme.line } },
+      },
+      series: [
+        {
+          name: 'base',
+          type: 'bar',
+          stack: 'waterfall',
+          stackStrategy: 'all',
+          data: steps.base,
+          itemStyle: { color: 'transparent' },
+          emphasis: { disabled: true },
+          tooltip: { show: false },
+          silent: true,
+        },
+        {
+          ...bar('Total', steps.total, theme.palette[0] ?? DEFAULT_TONES.brand),
+          // Zones, limits and events sit on the Total series, as they sit on the first series of
+          // an axis chart; markers pin at the highest running total.
+          ...referenceOverlays(spec, theme, lookup, false, Math.max(0, ...steps.ends)),
+        },
+        bar('Increase', steps.up, toneColour('success', theme, lookup)),
+        bar('Decrease', steps.down, toneColour('danger', theme, lookup)),
+      ],
+    };
+  }
+
   const horizontal = spec.kind === 'hbar';
   const categoryAxis = {
     type: spec.kind === 'scatter' ? 'value' : 'category',
@@ -167,6 +294,11 @@ export function chartOption(
     splitLine: { lineStyle: { color: theme.line } },
   };
 
+  const top = Math.max(
+    0,
+    ...series.flatMap((s) => s.data.filter((v): v is number => typeof v === 'number')),
+  );
+  const overlays = referenceOverlays(spec, theme, lookup, horizontal, top);
   return {
     ...common,
     tooltip: {
@@ -183,7 +315,7 @@ export function chartOption(
     },
     xAxis: horizontal ? valueAxis : categoryAxis,
     yAxis: horizontal ? categoryAxis : valueAxis,
-    series: series.map((s) => ({
+    series: series.map((s, i) => ({
       name: s.name,
       type:
         spec.kind === 'area'
@@ -198,8 +330,77 @@ export function chartOption(
       areaStyle: spec.kind === 'area' ? { opacity: 0.18 } : undefined,
       stack: spec.kind === 'stacked-bar' ? 'total' : undefined,
       showSymbol: s.data.length <= 24,
+      // Bands, lines and markers ride on the first series (ECharts draws them per series).
+      ...(i === 0 ? overlays : {}),
     })),
   };
+}
+
+/**
+ * `bands`, `lines` and `marks` as ECharts mark areas, lines and points. Values may be expressions, so
+ * a threshold can follow a slider. On a horizontal bar chart the value axis is x, so bands and `y`
+ * lines turn with it. Labels are ours (plain text, no formatter strings from the model).
+ */
+function referenceOverlays(
+  spec: ChartSpec,
+  theme: ChartTheme,
+  lookup: Lookup,
+  horizontal: boolean,
+  top: number,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const valueKey = horizontal ? 'xAxis' : 'yAxis';
+  const categoryKey = horizontal ? 'yAxis' : 'xAxis';
+  const bands = (spec.bands ?? []).flatMap((band) => {
+    const from = resolveNumber(band.from, lookup);
+    const to = resolveNumber(band.to, lookup);
+    if (from === undefined || to === undefined) return [];
+    const colour = toneColour(band.tone ?? 'neutral', theme, lookup);
+    return [
+      [
+        {
+          [valueKey]: Math.min(from, to),
+          name: band.label ?? '',
+          itemStyle: { color: colour, opacity: 0.1 },
+          label: {
+            show: !!band.label,
+            position: horizontal ? 'insideTop' : 'insideRight',
+            color: colour,
+            fontSize: 11,
+            fontWeight: 600,
+          },
+        },
+        { [valueKey]: Math.max(from, to) },
+      ],
+    ];
+  });
+  if (bands.length) out.markArea = { silent: true, data: bands };
+
+  const lines = (spec.lines ?? []).flatMap((line) => {
+    const colour = toneColour(line.tone ?? 'danger', theme, lookup);
+    const style = {
+      lineStyle: { color: colour, type: 'dashed', width: 1.5 },
+      label: { show: !!line.label, formatter: line.label ?? '', color: colour, fontSize: 11 },
+    };
+    const y = resolveNumber(line.y, lookup);
+    if (y !== undefined) return [{ [valueKey]: y, ...style }];
+    if (line.x !== undefined) return [{ [categoryKey]: String(line.x), ...style }];
+    return [];
+  });
+  if (lines.length) out.markLine = { silent: true, symbol: 'none', data: lines };
+
+  const marks = (spec.marks ?? []).map((mark) => {
+    const colour = toneColour(mark.tone ?? 'warning', theme, lookup);
+    return {
+      // A pin at the top of the plot for that category, so it never hides a data point.
+      coord: horizontal ? [top, String(mark.x)] : [String(mark.x), top],
+      value: mark.label,
+      itemStyle: { color: colour },
+      label: { formatter: mark.label.slice(0, 24), color: '#fff', fontSize: 10 },
+    };
+  });
+  if (marks.length) out.markPoint = { symbol: 'pin', symbolSize: 34, data: marks };
+  return out;
 }
 
 /** Whether a value is a chart-able number list (for expressions producing a series). */

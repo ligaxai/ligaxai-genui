@@ -132,6 +132,18 @@
   --lgx-chart-4: #d97706;
   --lgx-chart-5: #db2777;
   --lgx-chart-6: #0891b2;
+  --lgx-chart-7: #dc2626;
+  --lgx-chart-8: #536f00;
+  /* Chart chrome and reference tones (bands, threshold lines, event markers). Read by the chart
+     renderer at draw time, so a host restyles every chart by overriding these (REQ-2026-12-17 R3.2). */
+  --lgx-chart-text: rgba(55, 65, 81, 0.9);
+  --lgx-chart-grid: rgba(17, 24, 39, 0.08);
+  --lgx-chart-tone-neutral: #64748b;
+  --lgx-chart-tone-info: #0284c7;
+  --lgx-chart-tone-success: #16a34a;
+  --lgx-chart-tone-warning: #d97706;
+  --lgx-chart-tone-danger: #dc2626;
+  --lgx-chart-tone-brand: #316bfe;
 
   /* ─── v4 metric spectrum (docs/design/v4/05 §1). One permanent hue per metric,
      carried through its tile, icon, chart series and legend. `-fill` is for
