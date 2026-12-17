@@ -8,3 +8,4 @@ export { genuiInstructions, type GenuiInstructionsOptions } from './instructions
 export { createUiStream, surfaceActivityId, toSseStream, type UiStreamOptions } from './ui-stream';
 export { encodeSse, parseSse, textChunks, type SseMessage } from './sse';
 export { agUiActionInput } from '../adapters/ag-ui';
+export { LIVE_EVENT, encodeLive, liveComponents, liveValue } from './live';
