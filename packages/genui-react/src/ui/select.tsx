@@ -99,6 +99,7 @@ function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
         data-slot="select-positioner"
+        data-lgx-ui=""
         className="z-100 outline-none select-none"
         alignItemWithTrigger={position === 'item-aligned'}
         {...positioner}

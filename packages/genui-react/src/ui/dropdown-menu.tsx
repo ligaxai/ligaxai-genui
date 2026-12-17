@@ -66,6 +66,7 @@ function DropdownMenuContent({
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
         data-slot="dropdown-menu-positioner"
+        data-lgx-ui=""
         className="z-100 outline-none"
         {...positioner}
       >
@@ -258,7 +259,7 @@ function DropdownMenuSubContent({
   });
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner className="z-100 outline-none" {...positioner}>
+      <MenuPrimitive.Positioner data-lgx-ui="" className="z-100 outline-none" {...positioner}>
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-sub-content"
           className={cn(menuPopupClass, 'shadow-lg', className)}
