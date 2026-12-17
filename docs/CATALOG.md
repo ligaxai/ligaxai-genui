@@ -244,34 +244,43 @@ Rows and columns; sortable and filterable.
 
 A2UI name: `Table` · also accepted as: `datatable` `grid-table`.
 
-Taught to the model as: `cols:[{key,label,fmt?,align?}] rows:[{key:value}] title? sortable? filter?`
+Taught to the model as:
+`cols:[{key,label,fmt?,align?}] rows:[{key:value}] title? sortable? filter? rowKey? select?:one|many bind? rowActions?:[{label,do,prompt?}]`
 
-| Prop       | Type                               | Required | Allowed              |
-| ---------- | ---------------------------------- | -------- | -------------------- |
-| `cols`     | list of {key, label, fmt?, align?} | yes      | 1–20 items           |
-| `rows`     | list of {name: value}              | yes      | up to 500 items      |
-| `title`    | text                               | no       | up to 200 characters |
-| `sortable` | true/false                         | no       | —                    |
-| `filter`   | true/false                         | no       | —                    |
+| Prop         | Type                               | Required | Allowed                            |
+| ------------ | ---------------------------------- | -------- | ---------------------------------- |
+| `cols`       | list of {key, label, fmt?, align?} | yes      | 1–20 items                         |
+| `rows`       | list of {name: value}              | yes      | up to 500 items                    |
+| `title`      | text                               | no       | up to 200 characters               |
+| `sortable`   | true/false                         | no       | —                                  |
+| `filter`     | true/false                         | no       | —                                  |
+| `rowKey`     | text                               | no       | up to 60 characters                |
+| `select`     | one of                             | no       | `one` `many`                       |
+| `bind`       | state key                          | no       | an identifier, up to 40 characters |
+| `rowActions` | list of buttons                    | no       | up to 3 items; see SPEC §4         |
 
 ### `chart`
 
-A chart: line, area, bar, stacked-bar, hbar, pie, donut, scatter, funnel, gauge. x and data may be
-expressions.
+A chart: line, area, bar, stacked-bar, hbar, pie, donut, scatter, funnel, gauge, waterfall. x and
+data may be expressions.
 
 A2UI name: `Chart` · also accepted as: `graph` `plot`.
 
-Taught to the model as: `kind x? series:[{name?,data}] title? fmt? max? h?`
+Taught to the model as:
+`kind x? series:[{name?,data}] title? fmt? max? h? bands?:[{from,to,label?}] lines?:[{y?,x?,label?}] marks?:[{x,label}]`
 
 | Prop     | Type                                | Required | Allowed                                                                                                   |
 | -------- | ----------------------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `kind`   | one of                              | yes      | `line` `area` `bar` `stacked-bar` `hbar` `pie` `donut` `scatter` `funnel` `gauge`                         |
+| `kind`   | one of                              | yes      | `line` `area` `bar` `stacked-bar` `hbar` `pie` `donut` `scatter` `funnel` `gauge` `waterfall`             |
 | `title`  | text                                | no       | up to 200 characters                                                                                      |
 | `x`      | list of (text or number) or formula | no       | up to 2,000 items; text starting with `=`                                                                 |
 | `series` | list of {name?, data}               | yes      | 1–12 items                                                                                                |
 | `fmt`    | format                              | no       | `num` `int` `pct` `ratio` `inr` `usd` `eur` `gbp` `aed` `sar` `compact` `date` `months` `years` `cur:XXX` |
 | `max`    | number or formula                   | no       | —                                                                                                         |
 | `h`      | number                              | no       | 120–800                                                                                                   |
+| `bands`  | list of {from, to, label?, tone?}   | no       | up to 8 items                                                                                             |
+| `lines`  | list of {y?, x?, label?, tone?}     | no       | up to 8 items                                                                                             |
+| `marks`  | list of {x, label, tone?}           | no       | up to 20 items                                                                                            |
 
 ### `timeline`
 

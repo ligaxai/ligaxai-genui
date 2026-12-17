@@ -78,7 +78,14 @@ export {
   parseAskEvent,
   type AskEvent,
 } from './actions-pure';
-export { chartOption, isNumberList, parseChartBlock, type ChartTheme } from './chart-spec';
+export {
+  DEFAULT_TONES,
+  chartOption,
+  isNumberList,
+  parseChartBlock,
+  waterfallBars,
+  type ChartTheme,
+} from './chart-spec';
 export {
   bindSteps,
   helperStatus,
@@ -109,6 +116,17 @@ export {
 } from './catalog-prompt';
 
 export * from './a2ui';
+export {
+  APPROVAL_STATUSES,
+  EXTRA_CATALOG,
+  EXTRA_CATALOG_ID,
+  FISHBONE_WEIGHTS,
+  approvalFromInterrupt,
+  extraSchemas,
+  extrasFor,
+  type ApprovalStatus,
+  type ExtraType,
+} from './extras';
 export { a2uiCatalog, type A2uiCatalogDefinition } from './catalog-json';
 export {
   INLINE_CATALOG_MAX_BYTES,

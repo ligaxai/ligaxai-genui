@@ -7,10 +7,11 @@
  * did not exist. They were written against v1 and never revisited, which is what four copies
  * always become.
  *
- * **Why constants rather than CSS variables.** echarts renders to canvas, which cannot resolve
- * `var(--chart-1)`. So the values are mirrored here — and `chart-palette.test.ts` parses the token
- * files and asserts the mirror matches, so the two cannot drift silently. That test is the whole
- * reason this file is allowed to contain hex at all.
+ * **Constants are the fallback, the `--lgx-chart-*` tokens are the source.** ECharts computes
+ * colours itself and cannot resolve `var(--chart-1)`, so the chart renderer reads the tokens with
+ * `getComputedStyle` at draw time (`readChartTheme` in `renderer/chart.tsx`) and uses these values
+ * only for a token that is not set. A host restyles every chart by overriding the tokens
+ * (REQ-2026-12-17 R3.2); `chart-palette.test.ts` keeps these mirrors equal to the token files.
  *
  * Reference: VOLT-DESIGN-SPEC §1.2 (charts) — series 1 is the primary hue; lime only joins on dark,
  * where it clears 3:1 as a mark. On light it would sit at 1.18:1 against white.

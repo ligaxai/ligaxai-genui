@@ -25,8 +25,9 @@ describe('model guidance generated from the catalog', () => {
   test('the always-on guidance names every component and stays compact', () => {
     const text = uiGuidance();
     for (const type of offered) assert.ok(text.includes(`${type}{`), type);
-    // Every turn pays for this section (cached). A budget, so growth is a decision, not drift.
-    assert.ok(text.length <= 4200, `guidance is ${text.length} characters`);
+    // Every turn pays for this section (cached). A budget, so growth is a decision, not drift:
+    // 4,200 → 4,400 on 2026-12-17 for chart reference parts and table rows (DECISIONS.md).
+    assert.ok(text.length <= 4400, `guidance is ${text.length} characters`);
   });
 
   test('the guidance is byte-stable, so it stays in the cached prompt prefix', () => {

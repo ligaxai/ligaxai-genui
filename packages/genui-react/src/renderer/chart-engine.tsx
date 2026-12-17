@@ -20,6 +20,9 @@ import {
 import {
   GridComponent,
   LegendComponent,
+  MarkAreaComponent,
+  MarkLineComponent,
+  MarkPointComponent,
   TitleComponent,
   TooltipComponent,
 } from 'echarts/components';
@@ -35,6 +38,10 @@ echarts.use([
   GaugeChart,
   GridComponent,
   LegendComponent,
+  // Reference bands, threshold lines and event markers (`bands`, `lines`, `marks`).
+  MarkAreaComponent,
+  MarkLineComponent,
+  MarkPointComponent,
   TitleComponent,
   TooltipComponent,
   SVGRenderer,
